@@ -47,10 +47,10 @@
             <div class="text-3xl font-bold text-red-500">{{ $rejectedCount }}</div>
             <div class="text-xs text-gray-500 mt-1"><i class="fas fa-ban mr-1"></i>Ditolak / Nonaktif</div>
         </div>
-        <div class="clay-card p-5 text-center">
+        <a href="#reset-requests" class="clay-card p-5 text-center block hover:border-sky-300 transition">
             <div class="text-3xl font-bold text-sky-600">{{ $pendingResetCount }}</div>
             <div class="text-xs text-gray-500 mt-1"><i class="fas fa-envelope-open-text mr-1"></i>Pesan Lupa Password</div>
-        </div>
+        </a>
     </div>
 
     {{-- Filter --}}
@@ -206,7 +206,7 @@
     </div>
 
     {{-- Password Reset Requests from Login --}}
-    <div class="clay-card p-6 space-y-4">
+    <div id="reset-requests" class="clay-card p-6 space-y-4 scroll-mt-6">
         <div class="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-gray-100">
             <div>
                 <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
@@ -264,17 +264,35 @@
                             <td class="px-4 py-3 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
                                     @php
-                                        // Cari user terkait jika ada
-                                        $matchedUser = \App\Models\User::where('username', $req->username_or_email)
-                                            ->orWhere('email', $req->username_or_email)
-                                            ->first();
+                                        $needle = trim((string) $req->username_or_email);
+                                        $phoneNeedle = trim((string) $req->phone);
+                                        $nameNeedle = trim((string) $req->name);
+                                        $matchedUser = null;
+                                        if ($needle !== '') {
+                                            $matchedUser = \App\Models\User::where('username', 'ilike', $needle)
+                                                ->orWhere('email', 'ilike', $needle)
+                                                ->first();
+                                        }
+                                        if (!$matchedUser && $phoneNeedle !== '') {
+                                            $matchedUser = \App\Models\User::where('phone', $phoneNeedle)->first();
+                                        }
+                                        if (!$matchedUser && $nameNeedle !== '') {
+                                            $matchedUser = \App\Models\User::where('name', 'ilike', $nameNeedle)->first();
+                                        }
                                     @endphp
                                     @if($matchedUser)
                                         <a href="{{ route('admin.users.edit', $matchedUser) }}"
                                            class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition flex items-center gap-1"
-                                           title="Reset password pengguna ini langsung">
+                                           title="Reset password pengguna {{ $matchedUser->username }}">
                                             <i class="fas fa-key text-[10px]"></i>
                                             <span>Reset Password</span>
+                                        </a>
+                                    @else
+                                        <a href="{{ route('admin.users.index', ['search' => $needle ?: $nameNeedle]) }}"
+                                           class="px-2.5 py-1 bg-amber-500 text-white rounded-lg text-xs font-semibold hover:bg-amber-600 transition flex items-center gap-1"
+                                           title="Akun tidak cocok otomatis — cari manual di daftar pengguna">
+                                            <i class="fas fa-search text-[10px]"></i>
+                                            <span>Cari Akun</span>
                                         </a>
                                     @endif
 

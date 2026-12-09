@@ -116,10 +116,10 @@ class AuthController extends Controller
         ]);
 
         \App\Models\PasswordResetRequest::create([
-            'name'              => $validated['name'],
-            'username_or_email' => $validated['username_or_email'],
-            'phone'             => $validated['phone'] ?? null,
-            'message'           => $validated['message'],
+            'name'              => trim($validated['name']),
+            'username_or_email' => trim($validated['username_or_email']),
+            'phone'             => isset($validated['phone']) ? trim($validated['phone']) : null,
+            'message'           => trim($validated['message']),
             'status'            => 'pending',
         ]);
 
