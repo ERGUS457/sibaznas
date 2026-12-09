@@ -190,12 +190,32 @@ const ACCOUNT_MAP = {
     "{{ $a->id }}": { code: "{{ $a->code }}", name: "{{ addslashes($a->name) }}", category: "{{ $a->category }}", normal_balance: "{{ $a->normal_balance }}" },
     @endforeach
 };
+const OLD_ITEMS = @json(old('items', []));
 function journalForm() {
-    return {
-        rows: [
+    const initialRows = Array.isArray(OLD_ITEMS) && OLD_ITEMS.length >= 2
+        ? OLD_ITEMS.map(item => {
+            const d = parseFloat(String(item.debit || 0).replace(/,/g, '')) || 0;
+            const c = parseFloat(String(item.credit || 0).replace(/,/g, '')) || 0;
+            const fmt = n => n > 0 ? new Intl.NumberFormat('en-US').format(Math.round(n)) : '';
+            return {
+                account_id: item.account_id ? String(item.account_id) : '',
+                debit: d,
+                credit: c,
+                debitDisplay: fmt(d),
+                creditDisplay: fmt(c),
+                hint: '',
+                hintColor: 'text-slate-400'
+            };
+        })
+        : [
             { account_id: '', debit: 0, credit: 0, debitDisplay: '', creditDisplay: '', hint: '', hintColor: 'text-slate-400' },
             { account_id: '', debit: 0, credit: 0, debitDisplay: '', creditDisplay: '', hint: '', hintColor: 'text-slate-400' }
-        ],
+        ];
+    return {
+        rows: initialRows,
+        init() {
+            this.rows.forEach((_, idx) => this.updateHint(idx));
+        },
         setAmount(index, field, rawVal) {
             const row = this.rows[index];
             const formatted = window.formatNominalComma ? window.formatNominalComma(rawVal) : rawVal;
