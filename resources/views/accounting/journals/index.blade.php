@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Jurnal Umum (General Journal)')
+@section('title', 'Jurnal Umum')
 
 @section('content')
 <div class="space-y-6">
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-            <h1 class="text-xl font-bold text-slate-900">Jurnal Umum (General Journal)</h1>
-            <p class="text-xs text-slate-500">Pencatatan berpasangan (Double-Entry Bookkeeping) transaksi penerimaan, penyaluran, dan setoran BAZNAS.</p>
+            <h1 class="text-xl font-bold text-slate-900">Jurnal Umum</h1>
+            <p class="text-xs text-slate-500">Pencatatan berpasangan transaksi penerimaan, penyaluran, dan setoran BAZNAS.</p>
         </div>
         <div class="flex items-center space-x-2">
             <a href="{{ route('journals.create') }}" class="clay-btn-sky text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-xs">
@@ -79,7 +79,7 @@
                             {{ $item->account->name }}
                         </td>
                         <td class="p-2.5">
-                            <span class="text-[10px] px-2 py-0.5 rounded-full {{ $item->restriction_type === 'dengan_pembatasan' ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200' }}">
+                            <span class="text-[10px] px-2 py-0.5 rounded-full {{ in_array(strtoupper((string)$item->restriction_type), ['WITH_RESTRICTION', 'DENGAN_PEMBATASAN']) ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200' }}">
                                 {{ $item->account->classification_label }}
                             </span>
                         </td>

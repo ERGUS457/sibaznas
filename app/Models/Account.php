@@ -118,6 +118,18 @@ class Account extends Model
 
     public function getClassificationLabelAttribute(): string
     {
-        return ucwords(str_replace('_', ' ', $this->sub_category ?? $this->category ?? ''));
+        return match ($this->classification) {
+            'aset_lancar'                   => 'Aset Lancar',
+            'aset_tidak_lancar'             => 'Aset Tidak Lancar',
+            'liabilitas_jangka_pendek'      => 'Liabilitas Jangka Pendek',
+            'liabilitas_jangka_panjang'     => 'Liabilitas Jangka Panjang',
+            'aset_bersih_tanpa_pembatasan'  => 'Aset Neto Tanpa Pembatasan',
+            'aset_bersih_dengan_pembatasan' => 'Aset Neto Dengan Pembatasan',
+            'pendapatan_tanpa_pembatasan'   => 'Pendapatan Tanpa Pembatasan',
+            'pendapatan_dengan_pembatasan'  => 'Pendapatan Dengan Pembatasan',
+            'beban_program'                 => 'Beban Program (Dengan Pembatasan)',
+            'beban_manajemen_umum'          => 'Beban Manajemen & Umum',
+            default                         => ucwords(str_replace('_', ' ', $this->classification)),
+        };
     }
 }

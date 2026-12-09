@@ -86,8 +86,8 @@
                             <td class="border border-black p-2 font-mono text-center align-top text-xs">{{ $dist->distribution_number ?? '-' }}</td>
                             <td class="border border-black p-2 text-center align-top whitespace-nowrap">{{ \Carbon\Carbon::parse($dist->distribution_date)->format('d/m/Y') }}</td>
                             <td class="border border-black p-2 font-mono text-center align-top text-xs">{{ $dist->mustahiq->nik ?? '-' }}</td>
-                            <td class="border border-black p-2 align-top font-medium">{{ $dist->mustahiq->name ?? ($dist->recipient_name ?? '-') }}</td>
-                            <td class="border border-black p-2 align-top text-xs">{{ $dist->mustahiq->address ?? ($dist->recipient_address ?? '-') }}</td>
+                            <td class="border border-black p-2 align-top font-medium">{{ $dist->mustahiq->name ?? ($dist->recipient_identity_name ?? '-') }}</td>
+                            <td class="border border-black p-2 align-top text-xs">{{ $dist->mustahiq->address ?? ($dist->description ?? '-') }}</td>
                             <td class="border border-black p-2 text-center align-top uppercase text-xs">{{ str_replace('_', ' ', $dist->asnaf_category) }}</td>
                             <td class="border border-black p-2 text-center align-top capitalize text-xs">{{ $dist->program_name ?? '-' }}</td>
                             <td class="border border-black p-2 text-right font-mono align-top">{{ number_format($dist->amount, 0, ',', '.') }}</td>

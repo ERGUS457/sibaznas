@@ -22,7 +22,11 @@ class ZisDistributionController extends Controller
     protected function getUpz(): UpzProfile
     {
         $user = auth()->user();
-        return $user->upzProfile ?? UpzProfile::firstOrFail();
+        if ($user->upzProfile) {
+            return $user->upzProfile;
+        }
+        abort_unless($user->isSuperAdmin(), 403, 'Akun Anda belum terhubung dengan profil organisasi/UPZ.');
+        return UpzProfile::firstOrFail();
     }
 
     public function index(Request $request)
@@ -57,13 +61,17 @@ class ZisDistributionController extends Controller
     {
         $upz = $this->getUpz();
 
+        if ($request->has('amount')) {
+            $request->merge(['amount' => str_replace(',', '', (string) $request->input('amount'))]);
+        }
+
         $validated = $request->validate([
             'mustahiq_id'            => ['nullable', Rule::exists('mustahiqs', 'id')->where('upz_profile_id', $upz->id)],
             'distribution_date'      => 'required|date',
-            'fund_type'              => 'required|string',
-            'asnaf_category'         => 'required|string',
-            'program_name'           => 'required|string',
-            'distribution_type'      => 'required|string',
+            'fund_type'              => 'required|in:zakat_maal,zakat_fitrah,infak_terikat,infak_tidak_terikat,infak_sedekah,dskl,fidyah_kafarat',
+            'asnaf_category'         => 'required|in:fakir,miskin,amil,mualaf,riqab,gharimin,fisabilillah,ibnu_sabil',
+            'program_name'           => 'required|string|max:255',
+            'distribution_type'      => 'required|in:konsumtif,produktif',
             'amount'                 => 'required|numeric|min:1',
             'description'            => 'nullable|string',
             'recipient_identity_name'=> 'nullable|string',

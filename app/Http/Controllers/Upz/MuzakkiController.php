@@ -12,7 +12,11 @@ class MuzakkiController extends Controller
     protected function getUpz(): UpzProfile
     {
         $user = auth()->user();
-        return $user->upzProfile ?? UpzProfile::firstOrFail();
+        if ($user->upzProfile) {
+            return $user->upzProfile;
+        }
+        abort_unless($user->isSuperAdmin(), 403, 'Akun Anda belum terhubung dengan profil organisasi/UPZ.');
+        return UpzProfile::firstOrFail();
     }
 
     public function index(Request $request)

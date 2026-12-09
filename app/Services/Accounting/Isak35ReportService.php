@@ -298,15 +298,21 @@ class Isak35ReportService
         $allPriorBalances = $this->getAccountBalancesBatch(null, Carbon::parse($startDate)->subDay()->toDateString(), $orgId);
         $allEndBalances = $this->getAccountBalancesBatch(null, $endDate, $orgId);
 
-        // Kas dari Aktivitas Operasi
+        // Kas dari Aktivitas Operasi (pisahkan 5-1600 Penyetoran ke BAZNAS agar masuk ke Aktivitas Pendanaan)
+        $allAccountsByCode = Account::active()->get()->keyBy('code');
+        $remittanceExpense5160 = 0;
+        if (isset($allAccountsByCode['5-1600'], $periodBalances[$allAccountsByCode['5-1600']->id])) {
+            $b5160 = $periodBalances[$allAccountsByCode['5-1600']->id];
+            $remittanceExpense5160 = $b5160['total_debit'] - $b5160['total_credit'];
+        }
+
         $cashFromZisCollections = $income['total_restricted_revenue'];
         $cashFromAmilRevenue = $income['total_unrestricted_revenue'];
-        $cashPaidToMustahiq = $income['total_program_expense'];
+        $cashPaidToMustahiq = max(0, $income['total_program_expense'] - $remittanceExpense5160);
         $cashPaidToAmilExpenses = $income['total_unrestricted_expense'];
 
         // Penyesuaian non-kas (Akumulasi Penyusutan 1-2102) & perubahan modal kerja (piutang/persediaan/utang lancar selain 2-1101)
         $nonCashAndWorkingCapital = 0;
-        $allAccountsByCode = Account::active()->get()->keyBy('code');
         foreach (['1-2102'] as $code) {
             if (isset($allAccountsByCode[$code], $periodBalances[$allAccountsByCode[$code]->id])) {
                 $b = $periodBalances[$allAccountsByCode[$code]->id];
@@ -329,18 +335,19 @@ class Isak35ReportService
         $netCashFromOperating = ($cashFromZisCollections + $cashFromAmilRevenue) - ($cashPaidToMustahiq + $cashPaidToAmilExpenses) + $nonCashAndWorkingCapital;
 
         // Kas dari Aktivitas Investasi (Pembelian Aset Tetap 1-2101)
-        $equipmentAccount = Account::where('code', '1-2101')->first();
+        $equipmentAccount = $allAccountsByCode['1-2101'] ?? null;
         $netCashFromInvesting = 0;
         if ($equipmentAccount && isset($periodBalances[$equipmentAccount->id])) {
             $netCashFromInvesting = -($periodBalances[$equipmentAccount->id]['total_debit'] - $periodBalances[$equipmentAccount->id]['total_credit']);
         }
 
-        // Kas dari Aktivitas Pendanaan (Penyetoran ke BAZNAS 2-1101)
-        $remittancePayable = Account::where('code', '2-1101')->first();
-        $netCashFromFinancing = 0;
+        // Kas dari Aktivitas Pendanaan (Penyetoran ke BAZNAS: 5-1600 + legacy 2-1101)
+        $remittancePayable = $allAccountsByCode['2-1101'] ?? null;
+        $legacyRemittanceCash = 0;
         if ($remittancePayable && isset($periodBalances[$remittancePayable->id])) {
-            $netCashFromFinancing = -($periodBalances[$remittancePayable->id]['total_debit'] - $periodBalances[$remittancePayable->id]['total_credit']);
+            $legacyRemittanceCash = -($periodBalances[$remittancePayable->id]['total_debit'] - $periodBalances[$remittancePayable->id]['total_credit']);
         }
+        $netCashFromFinancing = -$remittanceExpense5160 + $legacyRemittanceCash;
 
         $netCashChange = $netCashFromOperating + $netCashFromInvesting + $netCashFromFinancing;
 

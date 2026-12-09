@@ -99,17 +99,28 @@ class ZisCollectionService
             ? Account::where('code', '1-1101')->firstOrFail()
             : (Account::where('code', '1-1102')->first() ?? Account::where('code', '1-1103')->firstOrFail());
 
-        // 2. Determine Credit Account for ZIS (Restricted Revenue)
-        $revenueCode = match ($collection->fund_type) {
-            'zakat_maal' => '4-2100',
-            'zakat_fitrah' => '4-2200',
-            'infak_terikat' => '4-2300',
-            'infak_tidak_terikat' => '4-2300',
-            'dskl' => '4-2400',
-            'fidyah_kafarat' => '4-2400',
-            default => '4-1300',
-        };
-        $revenueAccount = Account::where('code', $revenueCode)->firstOrFail();
+        // 2. Determine Credit Account for ZIS (infak_tidak_terikat -> 4-1600 Tanpa Pembatasan; lainnya -> Dengan Pembatasan)
+        if ($collection->fund_type === 'infak_tidak_terikat') {
+            $revenueAccount = Account::firstOrCreate(
+                ['code' => '4-1600'],
+                [
+                    'name'           => 'Pendapatan Infak/Sedekah Tidak Terikat',
+                    'category'       => 'REVENUE',
+                    'sub_category'   => 'NET_ASSET_UNRESTRICTED_SURPLUS',
+                    'normal_balance' => 'CREDIT',
+                ]
+            );
+        } else {
+            $revenueCode = match ($collection->fund_type) {
+                'zakat_maal' => '4-2100',
+                'zakat_fitrah' => '4-2200',
+                'infak_terikat' => '4-2300',
+                'dskl' => '4-2400',
+                'fidyah_kafarat' => '4-2400',
+                default => '4-1300',
+            };
+            $revenueAccount = Account::where('code', $revenueCode)->firstOrFail();
+        }
 
         // 3. Amil Account (Unrestricted Revenue)
         $amilAccount = Account::where('code', '4-1100')->firstOrFail();

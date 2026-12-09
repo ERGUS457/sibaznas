@@ -64,8 +64,16 @@ class BaznasRemittanceService
 
     protected function createAccountingJournal(BaznasRemittance $remittance, ?User $user = null): JournalEntry
     {
-        // 1. Debit Penyaluran / Penyetoran Dana ZIS (Dengan Pembatasan) agar tidak membuat Utang 2-1101 negatif
-        $debitAccount = Account::where('code', '5-1100')->firstOrFail();
+        // 1. Debit Penyetoran Dana ZIS ke BAZNAS Induk (5-1600, Dengan Pembatasan) — auto-create jika belum ada di COA produksi
+        $debitAccount = Account::firstOrCreate(
+            ['code' => '5-1600'],
+            [
+                'name'           => 'Penyetoran Dana ZIS ke BAZNAS Induk',
+                'category'       => 'EXPENSE',
+                'sub_category'   => 'NET_ASSET_RESTRICTED',
+                'normal_balance' => 'DEBIT',
+            ]
+        );
 
         // 2. Credit Bank (1-1102; fallback 1-1103)
         $creditAccount = Account::where('code', '1-1102')->first()

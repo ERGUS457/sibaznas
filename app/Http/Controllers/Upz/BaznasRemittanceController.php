@@ -21,7 +21,11 @@ class BaznasRemittanceController extends Controller
     protected function getUpz(): UpzProfile
     {
         $user = auth()->user();
-        return $user->upzProfile ?? UpzProfile::firstOrFail();
+        if ($user->upzProfile) {
+            return $user->upzProfile;
+        }
+        abort_unless($user->isSuperAdmin(), 403, 'Akun Anda belum terhubung dengan profil organisasi/UPZ.');
+        return UpzProfile::firstOrFail();
     }
 
     public function index()
@@ -53,6 +57,12 @@ class BaznasRemittanceController extends Controller
     public function store(Request $request)
     {
         $upz = $this->getUpz();
+
+        foreach (['amount_remitted', 'total_collected', 'amil_retained'] as $field) {
+            if ($request->filled($field)) {
+                $request->merge([$field => str_replace(',', '', (string) $request->input($field))]);
+            }
+        }
 
         $validated = $request->validate([
             'remittance_date'              => 'required|date',

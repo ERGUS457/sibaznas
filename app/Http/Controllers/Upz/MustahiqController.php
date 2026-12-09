@@ -12,7 +12,11 @@ class MustahiqController extends Controller
     protected function getUpz(): UpzProfile
     {
         $user = auth()->user();
-        return $user->upzProfile ?? UpzProfile::firstOrFail();
+        if ($user->upzProfile) {
+            return $user->upzProfile;
+        }
+        abort_unless($user->isSuperAdmin(), 403, 'Akun Anda belum terhubung dengan profil organisasi/UPZ.');
+        return UpzProfile::firstOrFail();
     }
 
     public function index(Request $request)
@@ -49,6 +53,10 @@ class MustahiqController extends Controller
     public function store(Request $request)
     {
         $upz = $this->getUpz();
+
+        if ($request->filled('monthly_income')) {
+            $request->merge(['monthly_income' => str_replace(',', '', (string) $request->input('monthly_income'))]);
+        }
 
         $validated = $request->validate([
             'nik'                      => 'nullable|string|max:20',

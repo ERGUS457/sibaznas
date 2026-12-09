@@ -16,7 +16,11 @@ class JournalController extends Controller
     protected function getUpz(): UpzProfile
     {
         $user = auth()->user();
-        return $user->upzProfile ?? UpzProfile::firstOrFail();
+        if ($user->upzProfile) {
+            return $user->upzProfile;
+        }
+        abort_unless($user->isSuperAdmin(), 403, 'Akun Anda belum terhubung dengan profil organisasi/UPZ.');
+        return UpzProfile::firstOrFail();
     }
 
     public function index(Request $request)
@@ -34,8 +38,17 @@ class JournalController extends Controller
         }
 
         $entries     = $query->paginate(15)->withQueryString();
-        $totalDebit  = JournalItem::whereHas('journalEntry', fn($q) => $q->where('upz_profile_id', $upz->id))->sum('debit');
-        $totalCredit = JournalItem::whereHas('journalEntry', fn($q) => $q->where('upz_profile_id', $upz->id))->sum('credit');
+        $totalsQuery = JournalItem::whereHas('journalEntry', function ($q) use ($upz, $request) {
+            $q->where('upz_profile_id', $upz->id);
+            if ($request->filled('start_date')) {
+                $q->where('entry_date', '>=', $request->start_date);
+            }
+            if ($request->filled('end_date')) {
+                $q->where('entry_date', '<=', $request->end_date);
+            }
+        });
+        $totalDebit  = (clone $totalsQuery)->sum('debit');
+        $totalCredit = (clone $totalsQuery)->sum('credit');
 
         return view('accounting.journals.index', compact('entries', 'totalDebit', 'totalCredit'));
     }
@@ -50,6 +63,17 @@ class JournalController extends Controller
     public function store(Request $request)
     {
         $upz = $this->getUpz();
+
+        if (is_array($request->input('items'))) {
+            $cleanedItems = collect($request->input('items'))->map(function ($item) {
+                if (is_array($item)) {
+                    if (isset($item['debit'])) $item['debit'] = str_replace(',', '', (string) $item['debit']);
+                    if (isset($item['credit'])) $item['credit'] = str_replace(',', '', (string) $item['credit']);
+                }
+                return $item;
+            })->all();
+            $request->merge(['items' => $cleanedItems]);
+        }
 
         $request->validate([
             'entry_date' => 'required|date',

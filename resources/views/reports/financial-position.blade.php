@@ -184,7 +184,7 @@
                 </tr>
                 <tr class="font-bold border-t border-b border-black">
                     <td class="py-1 pl-4">Total Liabilitas Jangka Panjang</td>
-                    <td class="py-1 text-right font-mono">0</td>
+                    <td class="py-1 text-right font-mono">{{ number_format($report['total_non_current_liabilities'], 0, ',', '.') }}</td>
                     <td class="py-1 text-right font-mono">0</td>
                 </tr>
 
@@ -199,7 +199,7 @@
                     <td colspan="3" class="pt-4 pb-1 font-bold tracking-wide">ASET NETO</td>
                 </tr>
                 <tr>
-                    <td colspan="3" class="py-0.5 pl-4 font-bold">Tanpa Pembatasan dari Pemberi Sumber Daya (without restrictions)</td>
+                    <td colspan="3" class="py-0.5 pl-4 font-bold">Tanpa Pembatasan dari Pemberi Sumber Daya</td>
                 </tr>
                 <tr>
                     <td class="py-0.5 pl-8">Surplus akumulasian</td>
@@ -212,7 +212,7 @@
                     <td class="py-0.5 text-right font-mono">0</td>
                 </tr>
                 <tr>
-                    <td class="py-0.5 pl-4 font-bold">Dengan Pembatasan dari Pemberi Sumber Daya (with restrictions - catatan B)</td>
+                    <td class="py-0.5 pl-4 font-bold">Dengan Pembatasan dari Pemberi Sumber Daya (Catatan B)</td>
                     <td class="py-0.5 text-right font-mono font-bold">{{ number_format($report['total_restricted_net_assets'], 0, ',', '.') }}</td>
                     <td class="py-0.5 text-right font-mono">0</td>
                 </tr>

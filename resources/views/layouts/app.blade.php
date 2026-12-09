@@ -768,15 +768,18 @@
             });
         @endif
 
-        // Format otomatis nominal dengan tanda koma untuk ribuan (contoh: 1,000 / 2,500,000)
+        // Format otomatis nominal Rupiah dengan tanda koma untuk ribuan (contoh: 1,000 / 2,500,000)
+        // Aman untuk input bertitik Indonesia (mis. 1.000.000 -> 1,000,000, tidak terpotong menjadi 1.00)
         window.formatNominalComma = function (val) {
             if (val === null || val === undefined) return '';
-            const cleaned = String(val).replace(/[^0-9.]/g, '');
-            if (!cleaned) return '';
-            const parts = cleaned.split('.');
-            const intPart = parts[0].replace(/^0+(?=\d)/, '');
-            const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-            return parts.length > 1 ? formattedInt + '.' + parts[1].slice(0, 2) : formattedInt;
+            let s = String(val).trim();
+            if (!s) return '';
+            // Hapus desimal .00 bawaan DB agar tidak menambah dua nol
+            s = s.replace(/\.00$/, '');
+            const digits = s.replace(/[^0-9]/g, '');
+            if (!digits) return '';
+            const clean = digits.replace(/^0+(?=\d)/, '');
+            return clean.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
         };
         window.parseNominalComma = function (val) {
             if (val === null || val === undefined) return 0;

@@ -22,7 +22,11 @@ class ZisCollectionController extends Controller
     protected function getUpz(): UpzProfile
     {
         $user = auth()->user();
-        return $user->upzProfile ?? UpzProfile::firstOrFail();
+        if ($user->upzProfile) {
+            return $user->upzProfile;
+        }
+        abort_unless($user->isSuperAdmin(), 403, 'Akun Anda belum terhubung dengan profil organisasi/UPZ.');
+        return UpzProfile::firstOrFail();
     }
 
     public function index(Request $request)
@@ -66,12 +70,16 @@ class ZisCollectionController extends Controller
     {
         $upz = $this->getUpz();
 
+        if ($request->has('amount')) {
+            $request->merge(['amount' => str_replace(',', '', (string) $request->input('amount'))]);
+        }
+
         $validated = $request->validate([
             'muzakki_id'       => ['required', Rule::exists('muzakkis', 'id')->where('upz_profile_id', $upz->id)],
             'transaction_date' => 'required|date',
-            'fund_type'        => 'required|string',
-            'fund_subtype'     => 'nullable|string',
-            'payment_method'   => 'required|string',
+            'fund_type'        => 'required|in:zakat_maal,zakat_fitrah,infak_terikat,infak_tidak_terikat,dskl,fidyah_kafarat',
+            'fund_subtype'     => 'nullable|string|max:100',
+            'payment_method'   => 'required|in:kas,kas_tunai,transfer_bank,qris,potong_gaji,natura_beras',
             'amount'           => 'required|numeric|min:1',
             'amil_percentage'  => 'nullable|numeric|min:0|max:12.50', // service forces 0 untuk infak/dskl/fidyah; zakat wajib (fallback default UPZ jika kosong)
             'description'      => 'nullable|string',
