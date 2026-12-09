@@ -91,12 +91,16 @@ class Isak35ReportService
 
             switch ($account->classification) {
                 case 'aset_lancar':
-                    $currentAssets[] = ['account' => $account, 'balance' => $balance];
-                    $totalCurrentAssets += $balance;
+                    // Akun kontra-aset (normal CREDIT) mengurangi total aset
+                    $assetVal = strtoupper($account->normal_balance ?? '') === 'CREDIT' ? -$balance : $balance;
+                    $currentAssets[] = ['account' => $account, 'balance' => $assetVal];
+                    $totalCurrentAssets += $assetVal;
                     break;
                 case 'aset_tidak_lancar':
-                    $nonCurrentAssets[] = ['account' => $account, 'balance' => $balance];
-                    $totalNonCurrentAssets += $balance;
+                    // Akumulasi Penyusutan (1-2102, normal CREDIT) mengurangi total aset tidak lancar
+                    $assetVal = strtoupper($account->normal_balance ?? '') === 'CREDIT' ? -$balance : $balance;
+                    $nonCurrentAssets[] = ['account' => $account, 'balance' => $assetVal];
+                    $totalNonCurrentAssets += $assetVal;
                     break;
                 case 'liabilitas_jangka_pendek':
                     $currentLiabilities[] = ['account' => $account, 'balance' => $balance];
@@ -117,8 +121,8 @@ class Isak35ReportService
             }
         }
 
-        // Calculate Surplus / Deficit from Comprehensive Income for the period and integrate into Net Assets
-        $incomeStatement = $this->getStatementOfComprehensiveIncome(null, $asOfDate, $orgId);
+        // Hitung akumulasi Surplus / Defisit dari awal hingga asOfDate agar Neraca seimbang lintas tahun
+        $incomeStatement = $this->getStatementOfComprehensiveIncome(null, $asOfDate, $orgId, true);
         $totalUnrestrictedNetAssets += $incomeStatement['change_unrestricted_net_assets'];
         $totalRestrictedNetAssets += $incomeStatement['change_restricted_net_assets'];
 
@@ -154,14 +158,16 @@ class Isak35ReportService
     /**
      * Laporan Penghasilan Komprehensif (Statement of Comprehensive Income) - DE ISAK 35 Format A
      */
-    public function getStatementOfComprehensiveIncome(?string $startDate = null, ?string $endDate = null, ?int $upzId = null): array
+    public function getStatementOfComprehensiveIncome(?string $startDate = null, ?string $endDate = null, ?int $upzId = null, bool $allTimeIfNull = false): array
     {
         $orgId = $upzId ?? auth()->user()?->upz_profile_id ?? \App\Models\Upz\UpzProfile::first()?->id;
-        $startDate = $startDate ? Carbon::parse($startDate)->startOfDay()->toDateString() : Carbon::now()->startOfYear()->toDateString();
+        $effectiveStartDate = $startDate
+            ? Carbon::parse($startDate)->startOfDay()->toDateString()
+            : ($allTimeIfNull ? null : Carbon::now()->startOfYear()->toDateString());
         $endDate = $endDate ? Carbon::parse($endDate)->endOfDay()->toDateString() : now()->toDateString();
 
         $accounts = Account::active()->orderBy('code')->get();
-        $batchBalances = $this->getAccountBalancesBatch($startDate, $endDate, $orgId);
+        $batchBalances = $this->getAccountBalancesBatch($effectiveStartDate, $endDate, $orgId);
 
         // 1. Unrestricted Activities
         $unrestrictedRevenues = [];
@@ -207,7 +213,7 @@ class Isak35ReportService
         $totalChangeInNetAssets = $changeUnrestricted + $changeRestricted;
 
         return [
-            'start_date' => $startDate,
+            'start_date' => $effectiveStartDate ?? Carbon::now()->startOfYear()->toDateString(),
             'end_date' => $endDate,
             'unrestricted_revenues' => $unrestrictedRevenues,
             'total_unrestricted_revenue' => $totalUnrestrictedRevenue,
@@ -249,6 +255,14 @@ class Isak35ReportService
                 $beginningUnrestricted += $balance;
             } elseif ($account->classification === 'aset_bersih_dengan_pembatasan') {
                 $beginningRestricted += $balance;
+            } elseif ($account->classification === 'pendapatan_tanpa_pembatasan') {
+                $beginningUnrestricted += $balance;
+            } elseif ($account->classification === 'beban_manajemen_umum') {
+                $beginningUnrestricted -= $balance;
+            } elseif ($account->classification === 'pendapatan_dengan_pembatasan') {
+                $beginningRestricted += $balance;
+            } elseif ($account->classification === 'beban_program') {
+                $beginningRestricted -= $balance;
             }
         }
 
@@ -256,7 +270,7 @@ class Isak35ReportService
         $endingRestricted = $beginningRestricted + $incomeStatement['change_restricted_net_assets'];
 
         return [
-            'start_date' => $startDate,
+            'start_date' => $effectiveStartDate ?? Carbon::now()->startOfYear()->toDateString(),
             'end_date' => $endDate,
             'beginning_unrestricted' => $beginningUnrestricted,
             'beginning_restricted' => $beginningRestricted,
@@ -290,7 +304,29 @@ class Isak35ReportService
         $cashPaidToMustahiq = $income['total_program_expense'];
         $cashPaidToAmilExpenses = $income['total_unrestricted_expense'];
 
-        $netCashFromOperating = ($cashFromZisCollections + $cashFromAmilRevenue) - ($cashPaidToMustahiq + $cashPaidToAmilExpenses);
+        // Penyesuaian non-kas (Akumulasi Penyusutan 1-2102) & perubahan modal kerja (piutang/persediaan/utang lancar selain 2-1101)
+        $nonCashAndWorkingCapital = 0;
+        $allAccountsByCode = Account::active()->get()->keyBy('code');
+        foreach (['1-2102'] as $code) {
+            if (isset($allAccountsByCode[$code], $periodBalances[$allAccountsByCode[$code]->id])) {
+                $b = $periodBalances[$allAccountsByCode[$code]->id];
+                $nonCashAndWorkingCapital += ($b['total_credit'] - $b['total_debit']);
+            }
+        }
+        foreach (['1-1201', '1-1301', '1-1401', '1-1501'] as $code) {
+            if (isset($allAccountsByCode[$code], $periodBalances[$allAccountsByCode[$code]->id])) {
+                $b = $periodBalances[$allAccountsByCode[$code]->id];
+                $nonCashAndWorkingCapital -= ($b['total_debit'] - $b['total_credit']);
+            }
+        }
+        foreach (['2-1102', '2-1103', '2-1104'] as $code) {
+            if (isset($allAccountsByCode[$code], $periodBalances[$allAccountsByCode[$code]->id])) {
+                $b = $periodBalances[$allAccountsByCode[$code]->id];
+                $nonCashAndWorkingCapital += ($b['total_credit'] - $b['total_debit']);
+            }
+        }
+
+        $netCashFromOperating = ($cashFromZisCollections + $cashFromAmilRevenue) - ($cashPaidToMustahiq + $cashPaidToAmilExpenses) + $nonCashAndWorkingCapital;
 
         // Kas dari Aktivitas Investasi (Pembelian Aset Tetap 1-2101)
         $equipmentAccount = Account::where('code', '1-2101')->first();
@@ -324,7 +360,7 @@ class Isak35ReportService
         }
 
         return [
-            'start_date' => $startDate,
+            'start_date' => $effectiveStartDate ?? Carbon::now()->startOfYear()->toDateString(),
             'end_date' => $endDate,
             'operating_activities' => [
                 'cash_from_zis' => $cashFromZisCollections,

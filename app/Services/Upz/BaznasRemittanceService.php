@@ -64,11 +64,12 @@ class BaznasRemittanceService
 
     protected function createAccountingJournal(BaznasRemittance $remittance, ?User $user = null): JournalEntry
     {
-        // 1. Debit Utang Penyetoran BAZNAS (or direct reduction)
-        $debitAccount = Account::where('code', '2-1101')->firstOrFail();
+        // 1. Debit Penyaluran / Penyetoran Dana ZIS (Dengan Pembatasan) agar tidak membuat Utang 2-1101 negatif
+        $debitAccount = Account::where('code', '5-1100')->firstOrFail();
 
-        // 2. Credit Bank Penampungan ZIS
-        $creditAccount = Account::where('code', '1-1103')->firstOrFail();
+        // 2. Credit Bank (1-1102; fallback 1-1103)
+        $creditAccount = Account::where('code', '1-1102')->first()
+            ?? Account::where('code', '1-1103')->firstOrFail();
 
         $rDate = Carbon::parse($remittance->remittance_date);
         $entryCount = JournalEntry::whereBetween('entry_date', [$rDate->copy()->startOfMonth()->toDateString(), $rDate->copy()->endOfMonth()->toDateString()])->count() + 1;

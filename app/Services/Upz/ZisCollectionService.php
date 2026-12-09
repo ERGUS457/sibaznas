@@ -93,9 +93,11 @@ class ZisCollectionService
 
     protected function createAccountingJournal(ZisCollection $collection, ?User $user = null): JournalEntry
     {
-        // 1. Determine Debit Account (Kas or Bank)
-        $cashOrBankCode = in_array($collection->payment_method, ['kas','kas_tunai']) ? '1-1101' : '1-1103';
-        $debitAccount = Account::where('code', $cashOrBankCode)->firstOrFail();
+        // 1. Determine Debit Account (1-1101 Kas Tunai, 1-1102 Bank; fallback 1-1103)
+        $isCash = in_array($collection->payment_method, ['kas', 'kas_tunai']);
+        $debitAccount = $isCash
+            ? Account::where('code', '1-1101')->firstOrFail()
+            : (Account::where('code', '1-1102')->first() ?? Account::where('code', '1-1103')->firstOrFail());
 
         // 2. Determine Credit Account for ZIS (Restricted Revenue)
         $revenueCode = match ($collection->fund_type) {

@@ -65,23 +65,15 @@ class ZisDistributionService
 
     protected function createAccountingJournal(ZisDistribution $distribution, ?User $user = null): JournalEntry
     {
-        // 1. Determine Expense Account based on Asnaf Category
-        // Generic COA: map asnaf to beban umum yang ada di seeder
-        $expenseCode = match ($distribution->asnaf_category) {
-            'fakir', 'miskin' => '5-1100',
-            'fisabilillah' => '5-2800',
-            'gharimin' => '5-2800',
-            default => '5-2900',
-        };
+        // 1. Determine Restricted Program Expense Account (DE ISAK 35: semua penyaluran mustahiq = beban_program / NET_ASSET_RESTRICTED)
+        $isInfak = in_array($distribution->fund_type, ['infak_terikat', 'infak_tidak_terikat', 'infak_sedekah']);
+        $expenseAccount = $isInfak
+            ? (Account::where('code', '5-1500')->first() ?? Account::where('code', '5-1100')->firstOrFail())
+            : Account::where('code', '5-1100')->firstOrFail();
 
-        if ($distribution->fund_type === 'infak_terikat') {
-            $expenseCode = '5-2900';
-        }
-
-        $expenseAccount = Account::where('code', $expenseCode)->firstOrFail();
-
-        // 2. Credit Bank / Kas Penampungan ZIS
-        $creditAccount = Account::where('code', '1-1103')->firstOrFail();
+        // 2. Credit Bank (1-1102; fallback 1-1103)
+        $creditAccount = Account::where('code', '1-1102')->first()
+            ?? Account::where('code', '1-1103')->firstOrFail();
 
         $dDate = Carbon::parse($distribution->distribution_date);
         $entryCount = JournalEntry::whereBetween('entry_date', [$dDate->copy()->startOfMonth()->toDateString(), $dDate->copy()->endOfMonth()->toDateString()])->count() + 1;
