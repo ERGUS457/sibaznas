@@ -246,5 +246,6 @@
             Data Anda akan diverifikasi oleh administrator sebelum akun dapat digunakan.
         </p>
     </div>
+    @include('partials.id-validation')
 </body>
 </html>

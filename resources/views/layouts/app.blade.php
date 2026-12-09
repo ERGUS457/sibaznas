@@ -808,5 +808,6 @@
         }, true);
     </script>
     @stack('scripts')
+    @include('partials.id-validation')
 </body>
 </html>

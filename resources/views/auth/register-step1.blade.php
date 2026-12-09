@@ -162,5 +162,6 @@
             </p>
         </div>
     </div>
+    @include('partials.id-validation')
 </body>
 </html>

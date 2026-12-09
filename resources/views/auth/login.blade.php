@@ -253,5 +253,6 @@
     </script>
     @endif
 
+    @include('partials.id-validation')
 </body>
 </html>
