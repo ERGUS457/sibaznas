@@ -36,8 +36,12 @@ class AuthController extends Controller
         $loginInput = trim($request->input('username'));
         $fieldType  = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
 
+        // Case-insensitive lookup for PostgreSQL (e.g. mobile auto-capitalize on username/email)
+        $matchedAccount = \App\Models\User::where($fieldType, 'ilike', $loginInput)->first();
+        $canonicalLogin = $matchedAccount ? $matchedAccount->{$fieldType} : $loginInput;
+
         $credentials = [
-            $fieldType => $loginInput,
+            $fieldType => $canonicalLogin,
             'password' => $request->input('password'),
         ];
 

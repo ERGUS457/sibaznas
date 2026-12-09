@@ -205,9 +205,9 @@ class ReportController extends Controller
 
         foreach ($asnafs as $asnaf) {
             $distData[$asnaf] = [
-                'zakat' => (float) ZisDistribution::where('upz_profile_id', $upz->id)->whereYear('distribution_date', $year)->where('asnaf_category', $asnaf)->where('fund_type', 'LIKE', '%zakat%')->sum('amount'),
+                'zakat' => (float) ZisDistribution::where('upz_profile_id', $upz->id)->whereYear('distribution_date', $year)->where('asnaf_category', $asnaf)->where('fund_type', 'ilike', '%zakat%')->sum('amount'),
                 'infak' => (float) ZisDistribution::where('upz_profile_id', $upz->id)->whereYear('distribution_date', $year)->where('asnaf_category', $asnaf)->whereIn('fund_type', ['infak_sedekah', 'infak_terikat', 'infak_tidak_terikat'])->sum('amount'),
-                'dskl' => (float) ZisDistribution::where('upz_profile_id', $upz->id)->whereYear('distribution_date', $year)->where('asnaf_category', $asnaf)->where('fund_type', 'dskl')->sum('amount'),
+                'dskl' => (float) ZisDistribution::where('upz_profile_id', $upz->id)->whereYear('distribution_date', $year)->where('asnaf_category', $asnaf)->whereIn('fund_type', ['dskl', 'fidyah_kafarat'])->sum('amount'),
             ];
             // If fund_type not specified strictly on legacy records, default to zakat
             $totalAsnaf = (float) ZisDistribution::where('upz_profile_id', $upz->id)->whereYear('distribution_date', $year)->where('asnaf_category', $asnaf)->sum('amount');
@@ -242,16 +242,33 @@ class ReportController extends Controller
         $year = $request->input('year', Carbon::now()->year);
         $upz = $this->getUpz();
 
-        $programs = ['pendidikan', 'kesehatan', 'kemanusiaan', 'ekonomi', 'dakwah_advokasi'];
+        $programKeywords = [
+            'pendidikan'      => ['pendidikan', 'beasiswa', 'sekolah'],
+            'kesehatan'       => ['kesehatan', 'pengobatan', 'medis'],
+            'kemanusiaan'     => ['kemanusiaan', 'sembako', 'bencana', 'sosial'],
+            'ekonomi'         => ['ekonomi', 'modal', 'usaha', 'umkm'],
+            'dakwah_advokasi' => ['dakwah', 'advokasi', 'dakwah_advokasi'],
+        ];
         $progData = [];
 
-        foreach ($programs as $prog) {
+        foreach ($programKeywords as $prog => $keywords) {
+            $matchProgram = function ($q) use ($keywords) {
+                $q->where(function ($sub) use ($keywords) {
+                    foreach ($keywords as $kw) {
+                        $sub->orWhere('program_name', 'ilike', "%{$kw}%");
+                    }
+                });
+            };
+            $base = fn() => ZisDistribution::where('upz_profile_id', $upz->id)
+                ->whereYear('distribution_date', $year)
+                ->tap($matchProgram);
+
             $progData[$prog] = [
-                'zakat' => (float) ZisDistribution::where('upz_profile_id', $upz->id)->whereYear('distribution_date', $year)->where('program_name', 'LIKE', "%{$prog}%")->where('fund_type', 'LIKE', '%zakat%')->sum('amount'),
-                'infak' => (float) ZisDistribution::where('upz_profile_id', $upz->id)->whereYear('distribution_date', $year)->where('program_name', 'LIKE', "%{$prog}%")->where('fund_type', 'infak_sedekah')->sum('amount'),
-                'dskl' => (float) ZisDistribution::where('upz_profile_id', $upz->id)->whereYear('distribution_date', $year)->where('program_name', 'LIKE', "%{$prog}%")->where('fund_type', 'dskl')->sum('amount'),
+                'zakat' => (float) $base()->where('fund_type', 'ilike', '%zakat%')->sum('amount'),
+                'infak' => (float) $base()->whereIn('fund_type', ['infak_sedekah', 'infak_terikat', 'infak_tidak_terikat'])->sum('amount'),
+                'dskl'  => (float) $base()->whereIn('fund_type', ['dskl', 'fidyah_kafarat'])->sum('amount'),
             ];
-            $totalProg = (float) ZisDistribution::where('upz_profile_id', $upz->id)->whereYear('distribution_date', $year)->where('program_name', 'LIKE', "%{$prog}%")->sum('amount');
+            $totalProg = (float) $base()->sum('amount');
             if ($progData[$prog]['zakat'] == 0 && $progData[$prog]['infak'] == 0 && $progData[$prog]['dskl'] == 0 && $totalProg > 0) {
                 $progData[$prog]['zakat'] = $totalProg;
             }
@@ -278,14 +295,14 @@ class ReportController extends Controller
         $institutionalGrant = 0.0;
         $totalPenerimaanOperasional = $amilFromZakat + $institutionalGrant;
 
-        // Operating expenses from journal or estimate
-        $employeeExpenses = (float) \App\Models\Accounting\JournalItem::whereHas('account', fn($q) => $q->where('code', 'LIKE', '5.1.01%'))
+        // Operating expenses from journal (match actual COA codes in ChartOfAccountsSeeder + legacy 5.1.xx)
+        $employeeExpenses = (float) \App\Models\Accounting\JournalItem::whereHas('account', fn($q) => $q->whereIn('code', ['5-1200', '5-2100'])->orWhere('code', 'ilike', '5.1.01%'))
             ->whereHas('journalEntry', fn($q) => $q->where('upz_profile_id', $upz->id)->whereYear('entry_date', $year))
             ->sum('debit');
-        $adminExpenses = (float) \App\Models\Accounting\JournalItem::whereHas('account', fn($q) => $q->where('code', 'LIKE', '5.1.02%'))
+        $adminExpenses = (float) \App\Models\Accounting\JournalItem::whereHas('account', fn($q) => $q->whereIn('code', ['5-1300', '5-2200', '5-2300', '5-2500', '5-2600', '5-2800'])->orWhere('code', 'ilike', '5.1.02%'))
             ->whereHas('journalEntry', fn($q) => $q->where('upz_profile_id', $upz->id)->whereYear('entry_date', $year))
             ->sum('debit');
-        $depreciationExpenses = (float) \App\Models\Accounting\JournalItem::whereHas('account', fn($q) => $q->where('code', 'LIKE', '5.1.03%'))
+        $depreciationExpenses = (float) \App\Models\Accounting\JournalItem::whereHas('account', fn($q) => $q->whereIn('code', ['5-2400', '5-2700'])->orWhere('code', 'ilike', '5.1.03%'))
             ->whereHas('journalEntry', fn($q) => $q->where('upz_profile_id', $upz->id)->whereYear('entry_date', $year))
             ->sum('debit');
 
