@@ -75,7 +75,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nominal (Rp) <span class="text-rose-500">*</span></label>
-                    <input type="number" step="any" min="1" name="amount" id="amount" value="{{ old('amount') }}" required placeholder="Contoh: 2500000" class="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-bold text-slate-900">
+                    <input type="text" inputmode="numeric" data-nominal name="amount" id="amount" value="{{ old('amount') }}" required placeholder="Contoh: 2,500,000" class="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-bold text-slate-900">
                 </div>
                 <div id="amilField">
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">
@@ -160,7 +160,8 @@
         updateCalculation();
     }
     function updateCalculation() {
-        const amount = parseFloat(document.getElementById('amount').value) || 0;
+        const rawAmount = String(document.getElementById('amount').value || '').replace(/,/g, '');
+        const amount = parseFloat(rawAmount) || 0;
         let percent = parseFloat(document.getElementById('amilPercentage').value) || 0;
         if (!isZakat()) percent = 0;
         if (isZakat() && percent > 12.5) {

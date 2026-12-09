@@ -29,7 +29,7 @@
                     <option value="">-- Pilih Mustahiq (atau isi nama manual jika kegiatan massal) --</option>
                     @foreach($mustahiqs as $mustahiq)
                     <option value="{{ $mustahiq->id }}" data-asnaf="{{ $mustahiq->asnaf_category }}" data-name="{{ $mustahiq->name }}" {{ old('mustahiq_id') == $mustahiq->id ? 'selected' : '' }}>
-                        {{ $mustahiq->name }} [Asnaf: {{ strtoupper($mustahiq->asnaf_category) }} - {{ $mustahiq->city ?? '-' }}]
+                        {{ $mustahiq->name }} [Asnaf: {{ ucwords(str_replace('_', ' ', $mustahiq->asnaf_category)) }} - {{ $mustahiq->city ?? '-' }}]
                     </option>
                     @endforeach
                 </select>
@@ -89,7 +89,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nominal Bantuan (Rp) <span class="text-rose-500">*</span></label>
-                    <input type="number" step="any" min="1" name="amount" value="{{ old('amount') }}" required placeholder="Contoh: 1500000" class="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-teal-500 focus:outline-none font-bold text-slate-900">
+                    <input type="text" inputmode="numeric" data-nominal name="amount" value="{{ old('amount') }}" required placeholder="Contoh: 1,500,000" class="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-teal-500 focus:outline-none font-bold text-slate-900">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Keterangan / Berita Acara</label>

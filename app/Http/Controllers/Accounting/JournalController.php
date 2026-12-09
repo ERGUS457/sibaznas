@@ -90,7 +90,7 @@ class JournalController extends Controller
 
         if (abs($totalDebit - $totalCredit) > 0.01) {
             return back()->withInput()->withErrors([
-                'items' => 'Jurnal tidak seimbang (Unbalanced)! Total Debit (Rp ' . number_format($totalDebit, 0, ',', '.') . ') harus sama dengan Total Kredit (Rp ' . number_format($totalCredit, 0, ',', '.') . ').'
+                'items' => 'Jurnal tidak seimbang! Total Debit (Rp ' . number_format($totalDebit, 0, ',', '.') . ') harus sama dengan Total Kredit (Rp ' . number_format($totalCredit, 0, ',', '.') . ').'
             ]);
         }
 

@@ -78,7 +78,7 @@
             <!-- Amount Remitted -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nominal Disetor ke BAZNAS (Rp) <span class="text-rose-500">*</span></label>
-                <input type="number" step="any" min="1" name="amount_remitted" value="{{ old('amount_remitted', $suggestedRemittance) }}" required placeholder="Contoh: 20000000" class="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-amber-500 focus:outline-none font-bold text-slate-900 text-sm">
+                <input type="text" inputmode="numeric" data-nominal name="amount_remitted" value="{{ old('amount_remitted', $suggestedRemittance) }}" required placeholder="Contoh: 20,000,000" class="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-amber-500 focus:outline-none font-bold text-slate-900 text-sm">
             </div>
 
             <!-- Notes -->

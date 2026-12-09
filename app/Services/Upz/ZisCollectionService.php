@@ -54,6 +54,16 @@ class ZisCollectionService
 
             $bszNumber = sprintf('BSZ/%s/%s/%04d', $upz->code, $yearMonth, $countThisMonth);
 
+            $fundLabel = match ($data['fund_type']) {
+                'zakat_maal' => 'Zakat Maal',
+                'zakat_fitrah' => 'Zakat Fitrah',
+                'infak_terikat' => 'Infak Terikat',
+                'infak_tidak_terikat' => 'Infak Tidak Terikat',
+                'dskl' => 'DSKL',
+                'fidyah_kafarat' => 'Fidyah & Kafarat',
+                default => ucwords(str_replace('_', ' ', $data['fund_type'])),
+            };
+
             $collection = ZisCollection::create([
                 'upz_profile_id' => $upz->id,
                 'muzakki_id' => $data['muzakki_id'],
@@ -68,7 +78,7 @@ class ZisCollectionService
                 'amil_percentage' => $amilPercent,
                 'amil_amount' => $amilAmount,
                 'net_fund_amount' => $netFundAmount,
-                'description' => $data['description'] ?? ("Penerimaan " . $data['fund_type'] . " dari Muzakki"),
+                'description' => $data['description'] ?? ("Penerimaan " . $fundLabel . " dari Muzakki"),
                 'reference_number' => $data['reference_number'] ?? null,
                 'status' => 'verified',
                 'received_by_user_id' => $user?->id,

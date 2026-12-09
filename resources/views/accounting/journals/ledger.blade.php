@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Buku Besar (General Ledger)')
+@section('title', 'Buku Besar')
 
 @section('content')
 <div class="space-y-6">
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-            <h1 class="text-xl font-bold text-slate-900">Buku Besar (General Ledger)</h1>
+            <h1 class="text-xl font-bold text-slate-900">Buku Besar</h1>
             <p class="text-xs text-slate-500">Mutasi dan saldo historis per akun Bagan Akun Standar (COA) DE ISAK 35.</p>
         </div>
         <div>
@@ -50,7 +50,7 @@
                 <div class="text-xs font-mono text-indigo-700 font-bold">{{ $selectedAccount->code }}</div>
                 <h2 class="text-base font-bold text-slate-900">{{ $selectedAccount->name }}</h2>
                 <span class="inline-block mt-1 text-[11px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
-                    {{ $selectedAccount->classification_label }} &bull; Saldo Normal: {{ strtoupper($selectedAccount->normal_balance) }}
+                    {{ $selectedAccount->classification_label }} &bull; Saldo Normal: {{ strtoupper($selectedAccount->normal_balance ?? '') === 'DEBIT' ? 'Debit' : 'Kredit' }}
                 </span>
             </div>
             <div class="text-right">
@@ -79,7 +79,7 @@
                     @endphp
                     @forelse($items as $row)
                     @php
-                        $change = $selectedAccount->normal_balance === 'debit' ? ($row->debit - $row->credit) : ($row->credit - $row->debit);
+                        $change = strtoupper($selectedAccount->normal_balance ?? '') === 'DEBIT' ? ($row->debit - $row->credit) : ($row->credit - $row->debit);
                         $runningBalance += $change;
                     @endphp
                     <tr class="hover:bg-slate-50 transition">

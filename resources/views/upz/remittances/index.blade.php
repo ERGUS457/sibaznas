@@ -67,7 +67,7 @@
                             </span>
                             @else
                             <span class="inline-block px-2 py-0.5 rounded-full text-[10px] bg-amber-100 text-amber-800 font-semibold capitalize">
-                                {{ str_replace('_', ' ', $item->status) }}
+                                {{ match($item->status) { 'submitted' => 'Terkirim', 'rejected' => 'Ditolak', 'verified_by_baznas' => 'Terverifikasi BAZNAS', default => ucwords(str_replace('_', ' ', $item->status)) } }}
                             </span>
                             @endif
                         </td>

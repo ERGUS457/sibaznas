@@ -139,7 +139,7 @@
             <div class="text-center pt-1">
                 <a href="{{ route('landing') }}" class="text-xs font-medium text-slate-500 hover:text-slate-800 flex items-center justify-center gap-1.5 transition">
                     <i class="fa-solid fa-arrow-left text-[10px]"></i>
-                    <span>Kembali ke Landing Page</span>
+                    <span>Kembali ke Halaman Utama</span>
                 </a>
             </div>
 

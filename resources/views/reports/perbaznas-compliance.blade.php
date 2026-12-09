@@ -102,7 +102,7 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse($collectionsByFund as $c)
                     <tr>
-                        <td class="p-2.5 font-semibold text-slate-900 capitalize">{{ str_replace('_', ' ', $c->fund_type) }}</td>
+                        <td class="p-2.5 font-semibold text-slate-900">{{ match($c->fund_type) { 'zakat_maal' => 'Zakat Maal', 'zakat_fitrah' => 'Zakat Fitrah', 'infak_terikat' => 'Infak Terikat', 'infak_tidak_terikat' => 'Infak Tidak Terikat', 'dskl' => 'DSKL', 'fidyah_kafarat' => 'Fidyah & Kafarat', default => ucwords(str_replace('_', ' ', $c->fund_type)) } }}</td>
                         <td class="p-2.5 text-center text-slate-600">{{ $c->total_tx }} BSZ</td>
                         <td class="p-2.5 text-right font-mono font-bold text-slate-800">Rp {{ number_format($c->total_amount, 0, ',', '.') }}</td>
                         <td class="p-2.5 text-right font-mono text-amber-700">Rp {{ number_format($c->total_amil, 0, ',', '.') }}</td>
@@ -145,7 +145,7 @@
                         $pct = $grandTotalDistributed > 0 ? ($d->total_amount / $grandTotalDistributed) * 100 : 0;
                     @endphp
                     <tr>
-                        <td class="p-2.5 font-semibold text-slate-900 capitalize">{{ $d->asnaf_category }}</td>
+                        <td class="p-2.5 font-semibold text-slate-900">{{ ucwords(str_replace('_', ' ', $d->asnaf_category)) }}</td>
                         <td class="p-2.5 text-center text-slate-600">{{ $d->total_tx }} kali</td>
                         <td class="p-2.5 text-right font-mono font-bold text-slate-800">Rp {{ number_format($d->total_amount, 0, ',', '.') }}</td>
                         <td class="p-2.5 text-right font-mono font-medium">{{ number_format($pct, 1) }}%</td>
@@ -190,7 +190,7 @@
                         <td class="p-2.5 font-medium">{{ $r->period_label }}</td>
                         <td class="p-2.5 text-slate-700">{{ $r->target_baznas_bank }} ({{ $r->target_baznas_account_number }})</td>
                         <td class="p-2.5 text-right font-mono font-bold text-slate-900">Rp {{ number_format($r->amount_remitted, 0, ',', '.') }}</td>
-                        <td class="p-2.5 text-center font-semibold text-emerald-700">{{ strtoupper(str_replace('_', ' ', $r->status)) }}</td>
+                        <td class="p-2.5 text-center font-semibold text-emerald-700">{{ match($r->status) { 'submitted' => 'TERKIRIM', 'rejected' => 'DITOLAK', 'verified_by_baznas' => 'TERVERIFIKASI BAZNAS', default => strtoupper(str_replace('_', ' ', $r->status)) } }}</td>
                     </tr>
                     @empty
                     <tr>

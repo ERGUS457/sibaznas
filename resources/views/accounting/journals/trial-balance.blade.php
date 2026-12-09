@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Neraca Saldo (Trial Balance)')
+@section('title', 'Neraca Saldo')
 
 @section('content')
 <div class="space-y-6">
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-            <h1 class="text-xl font-bold text-slate-900">Neraca Saldo (Trial Balance)</h1>
+            <h1 class="text-xl font-bold text-slate-900">Neraca Saldo</h1>
             <p class="text-xs text-slate-500">Daftar saldo akhir seluruh akun riil dan nominal untuk verifikasi keseimbangan pembukuan.</p>
         </div>
         <div class="flex items-center gap-2">

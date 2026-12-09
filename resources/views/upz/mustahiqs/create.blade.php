@@ -55,7 +55,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Penghasilan / Bulan (Rp)</label>
-                    <input type="number" min="0" step="any" name="monthly_income" value="{{ old('monthly_income', 0) }}" class="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <input type="text" inputmode="numeric" data-nominal name="monthly_income" value="{{ old('monthly_income', 0) }}" placeholder="Contoh: 1,000,000" class="w-full text-xs border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase mb-1">No. Kontak / HP</label>

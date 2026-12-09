@@ -107,7 +107,7 @@ class ReportController extends Controller
         $grandTotalRemitted = BaznasRemittance::where('upz_profile_id', $upz->id)->where('period_year', $year)->whereIn('status', ['submitted', 'verified_by_baznas'])->sum('amount_remitted');
 
         $effectiveAmilPercentage = $grandTotalCollected > 0 ? ($grandTotalAmil / $grandTotalCollected) * 100 : 0;
-        $complianceStatus = ($effectiveAmilPercentage <= 12.50) ? 'PATUH (COMPLIANT) Sesuai Perbaznas No. 2/2016' : 'PERINGATAN: Melebihi Batas Maksimum Amil 12.5%';
+        $complianceStatus = ($effectiveAmilPercentage <= 12.50) ? 'PATUH — Sesuai Perbaznas No. 2/2016' : 'PERINGATAN: Melebihi Batas Maksimum Amil 12.5%';
 
         return view('reports.perbaznas-compliance', compact(
             'upz',

@@ -50,11 +50,11 @@
                 <div class="flex items-center space-x-2">
                     @if($entry->isBalanced())
                     <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                        <i class="fa-solid fa-check"></i> Balanced
+                        <i class="fa-solid fa-check"></i> Seimbang
                     </span>
                     @else
                     <span class="text-[10px] bg-rose-100 text-rose-800 font-bold px-2 py-0.5 rounded-full">
-                        Unbalanced
+                        Tidak Seimbang
                     </span>
                     @endif
                 </div>

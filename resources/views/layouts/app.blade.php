@@ -767,6 +767,42 @@
                 title: '{{ addslashes(session('error')) }}'
             });
         @endif
+
+        // Format otomatis nominal dengan tanda koma untuk ribuan (contoh: 1,000 / 2,500,000)
+        window.formatNominalComma = function (val) {
+            if (val === null || val === undefined) return '';
+            const cleaned = String(val).replace(/[^0-9.]/g, '');
+            if (!cleaned) return '';
+            const parts = cleaned.split('.');
+            const intPart = parts[0].replace(/^0+(?=\d)/, '');
+            const formattedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            return parts.length > 1 ? formattedInt + '.' + parts[1].slice(0, 2) : formattedInt;
+        };
+        window.parseNominalComma = function (val) {
+            if (val === null || val === undefined) return 0;
+            const num = parseFloat(String(val).replace(/,/g, ''));
+            return isNaN(num) ? 0 : num;
+        };
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('input[data-nominal]').forEach(function (el) {
+                if (el.value !== '') {
+                    el.value = window.formatNominalComma(el.value);
+                }
+                el.addEventListener('input', function () {
+                    const posFromEnd = el.value.length - (el.selectionStart || 0);
+                    el.value = window.formatNominalComma(el.value);
+                    const newPos = Math.max(0, el.value.length - posFromEnd);
+                    try { el.setSelectionRange(newPos, newPos); } catch (e) {}
+                });
+            });
+        });
+        document.addEventListener('submit', function (e) {
+            const form = e.target;
+            if (!form || !form.querySelectorAll) return;
+            form.querySelectorAll('input[data-nominal]').forEach(function (el) {
+                el.value = String(el.value || '').replace(/,/g, '');
+            });
+        }, true);
     </script>
     @stack('scripts')
 </body>

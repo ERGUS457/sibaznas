@@ -57,7 +57,7 @@
                         </td>
                         <td class="p-3">
                             <span class="inline-block px-2 py-0.5 rounded-full text-[10px] bg-teal-50 text-teal-800 border border-teal-200 font-semibold uppercase tracking-wider">
-                                {{ $item->asnaf_category }}
+                                {{ ucwords(str_replace('_', ' ', $item->asnaf_category)) }}
                             </span>
                         </td>
                         <td class="p-3 font-medium text-slate-800">{{ $item->program_name }}</td>

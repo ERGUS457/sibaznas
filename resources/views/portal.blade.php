@@ -135,7 +135,7 @@
                     <i class="fa-solid fa-moon hidden dark:inline text-slate-300"></i><i class="fa-solid fa-sun dark:hidden text-amber-500"></i> Tema
                 </button>
                 <a href="{{ route('landing') }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-bold hover:bg-slate-50 transition">
-                    <i class="fa-solid fa-house text-slate-400 text-[11px]"></i> Landing Page
+                    <i class="fa-solid fa-house text-slate-400 text-[11px]"></i> Halaman Utama
                 </a>
                 <form action="{{ route('logout') }}" method="POST" class="inline ml-auto">
                     @csrf
@@ -183,7 +183,7 @@
                         <a href="{{ route('landing') }}" @click="open=false" class="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/50 border border-transparent hover:border-slate-200 dark:hover:border-slate-600 text-left transition">
                             <span class="w-9 h-9 rounded-xl bg-white dark:bg-slate-600 border border-slate-200 dark:border-slate-500 text-slate-600 dark:text-slate-200 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-house text-sm"></i></span>
                             <span class="flex-1 min-w-0">
-                                <span class="block text-sm font-bold text-slate-900 dark:text-white leading-none">Landing Page</span>
+                                <span class="block text-sm font-bold text-slate-900 dark:text-white leading-none">Halaman Utama</span>
                                 <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-1">Kembali ke halaman utama</span>
                             </span>
                             <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>

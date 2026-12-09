@@ -104,18 +104,20 @@
                                             @endforeach
                                         </select>
                                         <div x-show="getAccount(index)" class="mt-1 text-[10px] leading-tight" :class="getAccount(index)?.normal_balance === 'DEBIT' ? 'text-emerald-700' : 'text-sky-700'">
-                                            <span x-text="getAccount(index) ? `Normal: ${getAccount(index).normal_balance} — ${getAccount(index).normal_balance === 'DEBIT' ? 'Debit menambah, Kredit mengurangi' : 'Kredit menambah, Debit mengurangi'}` : ''"></span>
+                                            <span x-text="getAccount(index) ? `Saldo Normal: ${getAccount(index).normal_balance === 'DEBIT' ? 'Debit' : 'Kredit'} — ${getAccount(index).normal_balance === 'DEBIT' ? 'Debit menambah, Kredit mengurangi' : 'Kredit menambah, Debit mengurangi'}` : ''"></span>
                                         </div>
                                         <input type="hidden" :name="`items[${index}][restriction_type]`" :value="getDefaultRestriction(index)">
                                     </td>
                                     <td class="p-2.5 text-right">
-                                        <input type="number" step="any" min="0" :name="`items[${index}][debit]`" x-model.number="row.debit"
-                                            @input="if(row.debit > 0) row.credit = 0; updateHint(index)" placeholder="0"
+                                        <input type="hidden" :name="`items[${index}][debit]`" :value="row.debit">
+                                        <input type="text" inputmode="numeric" x-model="row.debitDisplay"
+                                            @input="setAmount(index, 'debit', $event.target.value)" placeholder="0"
                                             class="w-full text-xs text-right border border-slate-300 rounded-lg p-2 font-mono font-medium focus:ring-2 focus:ring-slate-700 focus:outline-none">
                                     </td>
                                     <td class="p-2.5 text-right">
-                                        <input type="number" step="any" min="0" :name="`items[${index}][credit]`" x-model.number="row.credit"
-                                            @input="if(row.credit > 0) row.debit = 0; updateHint(index)" placeholder="0"
+                                        <input type="hidden" :name="`items[${index}][credit]`" :value="row.credit">
+                                        <input type="text" inputmode="numeric" x-model="row.creditDisplay"
+                                            @input="setAmount(index, 'credit', $event.target.value)" placeholder="0"
                                             class="w-full text-xs text-right border border-slate-300 rounded-lg p-2 font-mono font-medium focus:ring-2 focus:ring-slate-700 focus:outline-none">
                                     </td>
                                     <td class="p-2.5">
@@ -155,7 +157,7 @@
                         <template x-if="isBalanced">
                             <div class="inline-flex items-center gap-1.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-3 py-1 rounded-full text-xs font-bold">
                                 <i class="fa-solid fa-circle-check"></i>
-                                <span>SEIMBANG (BALANCED)</span>
+                                <span>SEIMBANG</span>
                             </div>
                         </template>
                         <template x-if="!isBalanced">
@@ -191,9 +193,22 @@ const ACCOUNT_MAP = {
 function journalForm() {
     return {
         rows: [
-            { account_id: '', debit: 0, credit: 0, hint: '', hintColor: 'text-slate-400' },
-            { account_id: '', debit: 0, credit: 0, hint: '', hintColor: 'text-slate-400' }
+            { account_id: '', debit: 0, credit: 0, debitDisplay: '', creditDisplay: '', hint: '', hintColor: 'text-slate-400' },
+            { account_id: '', debit: 0, credit: 0, debitDisplay: '', creditDisplay: '', hint: '', hintColor: 'text-slate-400' }
         ],
+        setAmount(index, field, rawVal) {
+            const row = this.rows[index];
+            const formatted = window.formatNominalComma ? window.formatNominalComma(rawVal) : rawVal;
+            const num = window.parseNominalComma ? window.parseNominalComma(formatted) : (parseFloat(String(rawVal).replace(/,/g, '')) || 0);
+            row[field] = num;
+            row[field + 'Display'] = formatted;
+            if (num > 0) {
+                const other = field === 'debit' ? 'credit' : 'debit';
+                row[other] = 0;
+                row[other + 'Display'] = '';
+            }
+            this.updateHint(index);
+        },
         getAccount(index) {
             return ACCOUNT_MAP[this.rows[index].account_id] || null;
         },
@@ -225,7 +240,7 @@ function journalForm() {
             }
         },
         addRow() {
-            this.rows.push({ account_id: '', debit: 0, credit: 0, hint: '', hintColor: 'text-slate-400' });
+            this.rows.push({ account_id: '', debit: 0, credit: 0, debitDisplay: '', creditDisplay: '', hint: '', hintColor: 'text-slate-400' });
         },
         removeRow(index) {
             if (this.rows.length > 2) {
@@ -252,7 +267,7 @@ function journalForm() {
                 e.preventDefault();
                 Swal.fire({
                     icon: 'error',
-                    title: 'Jurnal Unbalanced!',
+                    title: 'Jurnal Tidak Seimbang!',
                     text: 'Total Debit dan Total Kredit harus seimbang sebelum disimpan.'
                 });
             }
