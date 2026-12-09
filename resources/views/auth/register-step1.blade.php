@@ -127,7 +127,7 @@
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1.5">Password <span class="text-red-500">*</span></label>
                     <div class="relative">
-                        <input :type="showPass ? 'text' : 'password'" name="password"
+                        <input type="password" :type="showPass ? 'text' : 'password'" name="password"
                                placeholder="Minimal 8 karakter"
                                class="form-input pr-10 {{ $errors->has('password') ? 'error' : '' }}">
                         <button type="button" @click="showPass = !showPass" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none" tabindex="-1" title="Lihat/Sembunyikan Kata Sandi">
@@ -140,7 +140,7 @@
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-1.5">Konfirmasi Password <span class="text-red-500">*</span></label>
                     <div class="relative">
-                        <input :type="showConfirmPass ? 'text' : 'password'" name="password_confirmation"
+                        <input type="password" :type="showConfirmPass ? 'text' : 'password'" name="password_confirmation"
                                placeholder="Ulangi password"
                                class="form-input pr-10">
                         <button type="button" @click="showConfirmPass = !showConfirmPass" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none" tabindex="-1" title="Lihat/Sembunyikan Konfirmasi Kata Sandi">

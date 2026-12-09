@@ -103,8 +103,11 @@ class ZisCollectionService
         $amilAccount = Account::where('code', '4-1100')->firstOrFail();
 
         $txDate = Carbon::parse($collection->transaction_date);
-        $entryCount = JournalEntry::whereBetween('entry_date', [$txDate->copy()->startOfYear()->toDateString(), $txDate->copy()->endOfYear()->toDateString()])->count() + 1;
-        $entryNumber = sprintf('JV/%s/%04d', $txDate->format('Ym'), $entryCount);
+        $entryCount = JournalEntry::whereBetween('entry_date', [$txDate->copy()->startOfMonth()->toDateString(), $txDate->copy()->endOfMonth()->toDateString()])->count() + 1;
+        do {
+            $entryNumber = sprintf('JV/%s/%04d', $txDate->format('Ym'), $entryCount);
+            $entryCount++;
+        } while (JournalEntry::where('voucher_number', $entryNumber)->exists());
 
         $journalEntry = JournalEntry::create([
             'upz_profile_id' => $collection->upz_profile_id,
@@ -114,23 +117,37 @@ class ZisCollectionService
             'source_module' => 'UPZ_RECEIPT',
         ]);
 
-        // Item 1: Debit Kas / Bank
-        JournalItem::create([
-            'journal_entry_id' => $journalEntry->id,
-            'account_id' => $debitAccount->id,
-            'debit' => $collection->amount,
-            'credit' => 0,
-            'restriction_type' => 'WITH_RESTRICTION',
-        ]);
+        $isUnrestrictedFund = ($collection->fund_type === 'infak_tidak_terikat');
+        $fundRestriction = $isUnrestrictedFund ? 'WITHOUT_RESTRICTION' : 'WITH_RESTRICTION';
 
-        // Item 2: Credit Bagian Mustahiq (Dengan Pembatasan)
+        // Item 1: Debit Kas / Bank (dipisah sesuai pembatasan jika ada hak amil)
+        if ($collection->net_fund_amount > 0) {
+            JournalItem::create([
+                'journal_entry_id' => $journalEntry->id,
+                'account_id' => $debitAccount->id,
+                'debit' => $collection->net_fund_amount,
+                'credit' => 0,
+                'restriction_type' => $fundRestriction,
+            ]);
+        }
+        if ($collection->amil_amount > 0) {
+            JournalItem::create([
+                'journal_entry_id' => $journalEntry->id,
+                'account_id' => $debitAccount->id,
+                'debit' => $collection->amil_amount,
+                'credit' => 0,
+                'restriction_type' => 'WITHOUT_RESTRICTION',
+            ]);
+        }
+
+        // Item 2: Credit Bagian Mustahiq / Dana Program
         if ($collection->net_fund_amount > 0) {
             JournalItem::create([
                 'journal_entry_id' => $journalEntry->id,
                 'account_id' => $revenueAccount->id,
                 'debit' => 0,
                 'credit' => $collection->net_fund_amount,
-                'restriction_type' => 'WITH_RESTRICTION',
+                'restriction_type' => $fundRestriction,
             ]);
         }
 

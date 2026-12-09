@@ -8,6 +8,7 @@ use App\Models\Upz\UpzProfile;
 use App\Models\Upz\ZisDistribution;
 use App\Services\Upz\ZisDistributionService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ZisDistributionController extends Controller
 {
@@ -54,9 +55,10 @@ class ZisDistributionController extends Controller
 
     public function store(Request $request)
     {
+        $upz = $this->getUpz();
+
         $validated = $request->validate([
-            'upz_profile_id'         => 'required|exists:upz_profiles,id',
-            'mustahiq_id'            => 'nullable|exists:mustahiqs,id',
+            'mustahiq_id'            => ['nullable', Rule::exists('mustahiqs', 'id')->where('upz_profile_id', $upz->id)],
             'distribution_date'      => 'required|date',
             'fund_type'              => 'required|string',
             'asnaf_category'         => 'required|string',
@@ -66,6 +68,8 @@ class ZisDistributionController extends Controller
             'description'            => 'nullable|string',
             'recipient_identity_name'=> 'nullable|string',
         ]);
+
+        $validated['upz_profile_id'] = $upz->id;
 
         $distribution = $this->service->recordDistribution($validated, auth()->user());
 

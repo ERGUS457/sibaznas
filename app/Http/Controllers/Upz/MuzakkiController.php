@@ -25,9 +25,9 @@ class MuzakkiController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('npwz', 'like', "%{$search}%")
-                  ->orWhere('nik_or_npwp', 'like', "%{$search}%");
+                $q->where('name', 'ilike', "%{$search}%")
+                  ->orWhere('npwz', 'ilike', "%{$search}%")
+                  ->orWhere('nik_or_npwp', 'ilike', "%{$search}%");
             });
         }
 
@@ -45,8 +45,9 @@ class MuzakkiController extends Controller
 
     public function store(Request $request)
     {
+        $upz = $this->getUpz();
+
         $validated = $request->validate([
-            'upz_profile_id'        => 'required|exists:upz_profiles,id',
             'type'                  => 'required|in:individu,badan',
             'name'                  => 'required|string|max:255',
             'nik_or_npwp'           => 'nullable|string',
@@ -57,6 +58,8 @@ class MuzakkiController extends Controller
             'address'               => 'nullable|string',
             'city'                  => 'nullable|string',
         ]);
+
+        $validated['upz_profile_id'] = $upz->id;
 
         $muzakki = Muzakki::create($validated);
 

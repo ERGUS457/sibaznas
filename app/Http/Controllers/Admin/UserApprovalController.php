@@ -23,9 +23,9 @@ class UserApprovalController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('username', 'like', "%{$search}%");
+                $q->where('name', 'ilike', "%{$search}%")
+                  ->orWhere('email', 'ilike', "%{$search}%")
+                  ->orWhere('username', 'ilike', "%{$search}%");
             });
         }
 
@@ -78,6 +78,10 @@ class UserApprovalController extends Controller
      */
     public function reject(Request $request, User $user)
     {
+        if ($user->isSuperAdmin()) {
+            return back()->with('error', 'Tidak dapat menolak akun superadmin.');
+        }
+
         $request->validate([
             'rejection_reason' => ['required', 'string', 'max:500'],
         ], [
@@ -152,6 +156,10 @@ class UserApprovalController extends Controller
             'password.min'      => 'Password baru minimal 8 karakter.',
             'password.confirmed'=> 'Konfirmasi password baru tidak cocok.',
         ]);
+
+        if ($user->id === auth()->id() && ($validated['role'] !== 'superadmin' || $validated['status'] !== 'active')) {
+            return back()->with('error', 'Tidak dapat mengubah role atau menonaktifkan akun superadmin Anda sendiri.');
+        }
 
         $userData = [
             'name'           => $validated['name'],

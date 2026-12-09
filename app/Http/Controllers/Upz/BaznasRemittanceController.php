@@ -33,7 +33,7 @@ class BaznasRemittanceController extends Controller
             ->paginate(15);
 
         $totalRemitted = BaznasRemittance::where('upz_profile_id', $upz->id)
-            ->where('status', 'verified_by_baznas')
+            ->whereIn('status', ['submitted', 'verified_by_baznas'])
             ->sum('amount_remitted');
 
         return view('upz.remittances.index', compact('remittances', 'totalRemitted'));
@@ -52,8 +52,9 @@ class BaznasRemittanceController extends Controller
 
     public function store(Request $request)
     {
+        $upz = $this->getUpz();
+
         $validated = $request->validate([
-            'upz_profile_id'               => 'required|exists:upz_profiles,id',
             'remittance_date'              => 'required|date',
             'period_month'                 => 'required|integer|between:1,12',
             'period_year'                  => 'required|integer|min:2020',
@@ -64,6 +65,8 @@ class BaznasRemittanceController extends Controller
             'target_baznas_account_number' => 'required|string',
             'notes'                        => 'nullable|string',
         ]);
+
+        $validated['upz_profile_id'] = $upz->id;
 
         $remittance = $this->service->recordRemittance($validated, auth()->user());
 

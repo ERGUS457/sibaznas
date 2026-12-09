@@ -20,45 +20,55 @@ class ProfileController extends Controller
         $user = auth()->user();
         $upz = $user->upzProfile;
 
-        $validated = $request->validate([
-            'name' => ['required','string','max:255'],
-            'code' => ['required','string','max:50', Rule::unique('upz_profiles','code')->ignore($upz->id)],
-            'address' => ['nullable','string'],
-            'city' => ['nullable','string','max:100'],
-            'province' => ['nullable','string','max:100'],
-            'phone' => ['nullable','string','max:20'],
-            'email' => ['nullable','email','max:255'],
-            'logo' => ['nullable','image','max:2048'],
+        $rules = [
             // akun — opsional, hanya jika diisi
             'account_name' => ['nullable','string','max:255'],
-            'account_username' => ['nullable','string','max:50', Rule::unique('users','username')->ignore($user->id)],
+            'account_username' => ['nullable','string','min:4','max:50','alpha_dash', Rule::unique('users','username')->ignore($user->id)],
             'account_email' => ['nullable','email','max:255', Rule::unique('users','email')->ignore($user->id)],
             'account_phone' => ['nullable','string','max:20'],
+            'user_name' => ['nullable','string','max:255'],
             'current_password' => ['nullable','string','required_with:password'],
             'password' => ['nullable','string','min:8','confirmed'],
-        ], [
+        ];
+
+        if ($upz) {
+            $rules = array_merge($rules, [
+                'name' => ['required','string','max:255'],
+                'code' => ['required','string','max:50', Rule::unique('upz_profiles','code')->ignore($upz->id)],
+                'address' => ['nullable','string'],
+                'city' => ['nullable','string','max:100'],
+                'province' => ['nullable','string','max:100'],
+                'phone' => ['nullable','string','max:20'],
+                'email' => ['nullable','email','max:255'],
+                'logo' => ['nullable','image','max:2048'],
+            ]);
+        }
+
+        $validated = $request->validate($rules, [
             'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
             'current_password.required_with' => 'Masukkan password saat ini untuk mengganti password.',
         ]);
 
-        // Update organisasi
-        $upz->fill([
-            'name' => $validated['name'],
-            'code' => strtoupper($validated['code']),
-            'address' => $validated['address'] ?? null,
-            'city' => $validated['city'] ?? null,
-            'province' => $validated['province'] ?? null,
-            'phone' => $validated['phone'] ?? null,
-            'email' => $validated['email'] ?? null,
-        ]);
+        // Update organisasi jika user memiliki profil UPZ
+        if ($upz) {
+            $upz->fill([
+                'name' => $validated['name'],
+                'code' => strtoupper($validated['code']),
+                'address' => $validated['address'] ?? null,
+                'city' => $validated['city'] ?? null,
+                'province' => $validated['province'] ?? null,
+                'phone' => $validated['phone'] ?? null,
+                'email' => $validated['email'] ?? null,
+            ]);
 
-        if ($request->hasFile('logo')) {
-            $file = $request->file('logo');
-            $data = base64_encode(file_get_contents($file->getRealPath()));
-            $mime = $file->getMimeType();
-            $upz->logo_path = "data:{$mime};base64,{$data}";
+            if ($request->hasFile('logo')) {
+                $file = $request->file('logo');
+                $data = base64_encode(file_get_contents($file->getRealPath()));
+                $mime = $file->getMimeType();
+                $upz->logo_path = "data:{$mime};base64,{$data}";
+            }
+            $upz->save();
         }
-        $upz->save();
 
         // Update akun
         $userDirty = false;
@@ -85,9 +95,9 @@ class ProfileController extends Controller
             $user->password = Hash::make($validated['password']);
             $userDirty = true;
         }
-        // backward compat: field lama user_name/user_email masih didukung jika ada
-        if (!empty($request->input('user_name')) && empty($validated['account_name'])) {
-            $user->name = $request->input('user_name');
+        // backward compat: field lama user_name masih didukung jika ada (tervalidasi)
+        if (!empty($validated['user_name']) && empty($validated['account_name'])) {
+            $user->name = $validated['user_name'];
             $userDirty = true;
         }
         if ($userDirty) $user->save();

@@ -50,7 +50,7 @@
                 <div class="w-24 h-24 rounded-2xl border-2 border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-inner" id="logoPreviewWrap">
                     @if($upz->logo_path)
                         @if(str_starts_with($upz->logo_path, 'data:'))
-                        <img id="logoPreviewImg" src="{!! $upz->logo_path !!}" alt="Logo Organisasi" class="w-full h-full object-cover">
+                        <img id="logoPreviewImg" src="{{ $upz->logo_path }}" alt="Logo Organisasi" class="w-full h-full object-cover">
                         @else
                         <img id="logoPreviewImg" src="{{ asset($upz->logo_path) }}" alt="Logo Organisasi" class="w-full h-full object-cover" onerror="this.style.display='none';document.getElementById('logoFallbackIcon').style.display='flex'">
                         <i id="logoFallbackIcon" class="fa-solid fa-building text-3xl text-slate-300" style="display:none"></i>

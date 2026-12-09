@@ -138,7 +138,12 @@ class JournalController extends Controller
         $count = JournalEntry::whereBetween('entry_date', [$date->copy()->startOfMonth()->toDateString(), $date->copy()->endOfMonth()->toDateString()])
             ->count() + 1;
 
-        return sprintf('JV/%s/%04d', $yearMonth, $count);
+        do {
+            $voucher = sprintf('JV/%s/%04d', $yearMonth, $count);
+            $count++;
+        } while (JournalEntry::where('voucher_number', $voucher)->exists());
+
+        return $voucher;
     }
 
     public function ledger(Request $request)
@@ -184,8 +189,14 @@ class JournalController extends Controller
                 continue;
             }
 
-            $debit  = strtoupper($account->normal_balance ?? '') === 'DEBIT'  ? $balance : 0;
-            $credit = strtoupper($account->normal_balance ?? '') === 'CREDIT' ? $balance : 0;
+            $isNormalDebit = strtoupper($account->normal_balance ?? '') === 'DEBIT';
+            if ($isNormalDebit) {
+                $debit  = $balance >= 0 ? $balance : 0;
+                $credit = $balance < 0 ? abs($balance) : 0;
+            } else {
+                $credit = $balance >= 0 ? $balance : 0;
+                $debit  = $balance < 0 ? abs($balance) : 0;
+            }
 
             $grandDebit  += $debit;
             $grandCredit += $credit;

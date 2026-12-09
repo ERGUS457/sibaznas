@@ -62,7 +62,6 @@ class Isak35ReportService
         $asOfDate = $asOfDate ? Carbon::parse($asOfDate)->endOfDay()->toDateString() : now()->toDateString();
         $accounts = Account::active()->orderBy('code')->get();
         $batchBalances = $this->getAccountBalancesBatch(null, $asOfDate, $orgId);
-        $incomeStatement = $this->getStatementOfComprehensiveIncome(null, $asOfDate, $orgId);
 
         // 1. Assets
         $currentAssets = [];

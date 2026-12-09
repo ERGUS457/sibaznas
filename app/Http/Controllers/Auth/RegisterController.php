@@ -26,17 +26,20 @@ class RegisterController extends Controller
     {
         $validated = $request->validate([
             'name'                  => ['required', 'string', 'max:255'],
-            'username'              => ['required', 'string', 'max:50', 'unique:users,username', 'alpha_dash'],
+            'username'              => ['required', 'string', 'min:4', 'max:50', 'unique:users,username', 'alpha_dash'],
             'email'                 => ['required', 'email', 'max:255', 'unique:users,email'],
-            'phone'                 => ['nullable', 'string', 'max:20'],
+            'phone'                 => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s()]{7,20}$/'],
             'password'              => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'name.required'         => 'Nama lengkap wajib diisi.',
             'username.required'     => 'Username wajib diisi.',
+            'username.min'          => 'Username minimal 4 karakter.',
             'username.unique'       => 'Username sudah digunakan.',
             'username.alpha_dash'   => 'Username hanya boleh berisi huruf, angka, tanda minus, dan underscore.',
             'email.required'        => 'Alamat email wajib diisi.',
+            'email.email'           => 'Format alamat email tidak valid.',
             'email.unique'          => 'Email sudah terdaftar.',
+            'phone.regex'           => 'Format nomor telepon tidak valid.',
             'password.required'     => 'Password wajib diisi.',
             'password.min'          => 'Password minimal 8 karakter.',
             'password.confirmed'    => 'Konfirmasi password tidak cocok.',
@@ -137,7 +140,6 @@ class RegisterController extends Controller
                 'bank_account_number'   => $validated['bank_account_number'] ?? null,
                 'bank_account_name'     => $validated['bank_account_name'] ?? null,
                 'amil_share_percentage' => $validated['amil_share_percentage'] ?? 12.50,
-                'is_active'             => true,
             ]);
 
             // Buat User dengan status pending
@@ -156,7 +158,7 @@ class RegisterController extends Controller
                 $upz->delete();
             }
             \Illuminate\Support\Facades\Log::error('Registration error: ' . $e->getMessage());
-            return back()->withErrors(['upz_name' => 'Terjadi kesalahan saat menyimpan data pendaftaran: ' . $e->getMessage()])->withInput();
+            return back()->withErrors(['upz_name' => 'Terjadi kesalahan saat menyimpan data pendaftaran. Silakan coba lagi atau hubungi administrator.'])->withInput();
         }
 
         // Hapus session step 1

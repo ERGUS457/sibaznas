@@ -71,8 +71,11 @@ class BaznasRemittanceService
         $creditAccount = Account::where('code', '1-1103')->firstOrFail();
 
         $rDate = Carbon::parse($remittance->remittance_date);
-        $entryCount = JournalEntry::whereBetween('entry_date', [$rDate->copy()->startOfYear()->toDateString(), $rDate->copy()->endOfYear()->toDateString()])->count() + 1;
-        $entryNumber = sprintf('JV/%s/%04d', $rDate->format('Ym'), $entryCount);
+        $entryCount = JournalEntry::whereBetween('entry_date', [$rDate->copy()->startOfMonth()->toDateString(), $rDate->copy()->endOfMonth()->toDateString()])->count() + 1;
+        do {
+            $entryNumber = sprintf('JV/%s/%04d', $rDate->format('Ym'), $entryCount);
+            $entryCount++;
+        } while (JournalEntry::where('voucher_number', $entryNumber)->exists());
 
         $journalEntry = JournalEntry::create([
             'upz_profile_id' => $remittance->upz_profile_id,

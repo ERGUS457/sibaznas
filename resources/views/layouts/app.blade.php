@@ -392,7 +392,7 @@
                             <div class="flex items-center gap-2.5 text-slate-800">
                                 @if($userUpz->logo_path)
                                     @if(str_starts_with($userUpz->logo_path, 'data:'))
-                                    <img src="{!! $userUpz->logo_path !!}" alt="Logo Organisasi" class="w-7 h-7 rounded-lg object-cover bg-white border border-slate-200 p-0.5 shadow-xs flex-shrink-0">
+                                    <img src="{{ $userUpz->logo_path }}" alt="Logo Organisasi" class="w-7 h-7 rounded-lg object-cover bg-white border border-slate-200 p-0.5 shadow-xs flex-shrink-0">
                                     @else
                                     <img src="{{ asset($userUpz->logo_path) }}" alt="Logo Organisasi" class="w-7 h-7 rounded-lg object-cover bg-white border border-slate-200 p-0.5 shadow-xs flex-shrink-0" onerror="this.style.display='none';document.getElementById('orgFallbackIcon').style.display='flex'">
                                     <div id="orgFallbackIcon" class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 border border-emerald-200 hidden items-center justify-center text-sm font-bold flex-shrink-0 shadow-xs" style="display:none">
@@ -670,7 +670,7 @@
                         <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
                             @if($topbarUpz->logo_path)
                                 @if(str_starts_with($topbarUpz->logo_path, 'data:'))
-                                    <img src="{!! $topbarUpz->logo_path !!}" alt="Logo Organisasi" class="w-5 h-5 rounded object-cover bg-white border border-slate-200 shadow-xs flex-shrink-0">
+                                    <img src="{{ $topbarUpz->logo_path }}" alt="Logo Organisasi" class="w-5 h-5 rounded object-cover bg-white border border-slate-200 shadow-xs flex-shrink-0">
                                 @else
                                     <img src="{{ asset($topbarUpz->logo_path) }}" alt="Logo Organisasi" class="w-5 h-5 rounded object-cover bg-white border border-slate-200 shadow-xs flex-shrink-0" onerror="this.style.display='none';document.getElementById('topbarFallbackIcon').style.display='flex'">
                                     <div id="topbarFallbackIcon" class="w-5 h-5 rounded bg-emerald-100 text-emerald-700 border border-emerald-200 hidden items-center justify-center text-xs font-bold shadow-xs" style="display:none">

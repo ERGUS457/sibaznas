@@ -29,7 +29,6 @@ Route::get('/', [LandingPageController::class, 'index'])->name('landing');
 Route::get('login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.submit');
 Route::post('logout', [AuthController::class, 'logout'])->name('logout');
-Route::get('logout', [AuthController::class, 'logout']);
 Route::post('forgot-password-request', [AuthController::class, 'sendForgotPasswordRequest'])->middleware('throttle:forgot')->name('password.request.send');
 
 // ─── Registration Routes (2-Step) ────────────────────────────────────────────

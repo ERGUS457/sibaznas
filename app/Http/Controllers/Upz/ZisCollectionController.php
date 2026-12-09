@@ -8,6 +8,7 @@ use App\Models\Upz\UpzProfile;
 use App\Models\Upz\ZisCollection;
 use App\Services\Upz\ZisCollectionService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ZisCollectionController extends Controller
 {
@@ -38,10 +39,10 @@ class ZisCollectionController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('bsz_number', 'like', "%{$search}%")
+                $q->where('bsz_number', 'ilike', "%{$search}%")
                   ->orWhereHas('muzakki', function ($mq) use ($search) {
-                      $mq->where('name', 'like', "%{$search}%")
-                         ->orWhere('npwz', 'like', "%{$search}%");
+                      $mq->where('name', 'ilike', "%{$search}%")
+                         ->orWhere('npwz', 'ilike', "%{$search}%");
                   });
             });
         }
@@ -63,9 +64,10 @@ class ZisCollectionController extends Controller
 
     public function store(Request $request)
     {
+        $upz = $this->getUpz();
+
         $validated = $request->validate([
-            'upz_profile_id'   => 'required|exists:upz_profiles,id',
-            'muzakki_id'       => 'required|exists:muzakkis,id',
+            'muzakki_id'       => ['required', Rule::exists('muzakkis', 'id')->where('upz_profile_id', $upz->id)],
             'transaction_date' => 'required|date',
             'fund_type'        => 'required|string',
             'fund_subtype'     => 'nullable|string',
@@ -76,6 +78,8 @@ class ZisCollectionController extends Controller
             'reference_number' => 'nullable|string',
         ]);
 
+        $validated['upz_profile_id'] = $upz->id;
+
         $collection = $this->service->recordCollection($validated, auth()->user());
 
         return redirect()->route('collections.show', $collection->id)
@@ -84,6 +88,7 @@ class ZisCollectionController extends Controller
 
     public function show(ZisCollection $collection)
     {
+        abort_unless($collection->upz_profile_id === $this->getUpz()->id || auth()->user()->isSuperAdmin(), 403);
         $collection->load(['muzakki', 'upzProfile']);
 
         return view('upz.collections.show', compact('collection'));
@@ -91,6 +96,7 @@ class ZisCollectionController extends Controller
 
     public function printBsz(ZisCollection $collection)
     {
+        abort_unless($collection->upz_profile_id === $this->getUpz()->id || auth()->user()->isSuperAdmin(), 403);
         $collection->load(['muzakki', 'upzProfile']);
 
         return view('upz.collections.print-bsz', compact('collection'));

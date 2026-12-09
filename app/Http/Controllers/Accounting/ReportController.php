@@ -104,7 +104,7 @@ class ReportController extends Controller
         $grandTotalCollected = ZisCollection::where('upz_profile_id', $upz->id)->whereYear('transaction_date', $year)->sum('amount');
         $grandTotalAmil = ZisCollection::where('upz_profile_id', $upz->id)->whereYear('transaction_date', $year)->sum('amil_amount');
         $grandTotalDistributed = ZisDistribution::where('upz_profile_id', $upz->id)->whereYear('distribution_date', $year)->sum('amount');
-        $grandTotalRemitted = BaznasRemittance::where('upz_profile_id', $upz->id)->where('period_year', $year)->where('status', 'verified_by_baznas')->sum('amount_remitted');
+        $grandTotalRemitted = BaznasRemittance::where('upz_profile_id', $upz->id)->where('period_year', $year)->whereIn('status', ['submitted', 'verified_by_baznas'])->sum('amount_remitted');
 
         $effectiveAmilPercentage = $grandTotalCollected > 0 ? ($grandTotalAmil / $grandTotalCollected) * 100 : 0;
         $complianceStatus = ($effectiveAmilPercentage <= 12.50) ? 'PATUH (COMPLIANT) Sesuai Perbaznas No. 2/2016' : 'PERINGATAN: Melebihi Batas Maksimum Amil 12.5%';
@@ -206,7 +206,7 @@ class ReportController extends Controller
         foreach ($asnafs as $asnaf) {
             $distData[$asnaf] = [
                 'zakat' => (float) ZisDistribution::where('upz_profile_id', $upz->id)->whereYear('distribution_date', $year)->where('asnaf_category', $asnaf)->where('fund_type', 'LIKE', '%zakat%')->sum('amount'),
-                'infak' => (float) ZisDistribution::where('upz_profile_id', $upz->id)->whereYear('distribution_date', $year)->where('asnaf_category', $asnaf)->where('fund_type', 'infak_sedekah')->sum('amount'),
+                'infak' => (float) ZisDistribution::where('upz_profile_id', $upz->id)->whereYear('distribution_date', $year)->where('asnaf_category', $asnaf)->whereIn('fund_type', ['infak_sedekah', 'infak_terikat', 'infak_tidak_terikat'])->sum('amount'),
                 'dskl' => (float) ZisDistribution::where('upz_profile_id', $upz->id)->whereYear('distribution_date', $year)->where('asnaf_category', $asnaf)->where('fund_type', 'dskl')->sum('amount'),
             ];
             // If fund_type not specified strictly on legacy records, default to zakat

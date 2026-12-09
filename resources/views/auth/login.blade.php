@@ -91,6 +91,7 @@
                             <i class="fa-solid fa-lock text-xs"></i>
                         </span>
                         <input 
+                            type="password"
                             :type="showPass ? 'text' : 'password'" 
                             id="password" 
                             name="password" 

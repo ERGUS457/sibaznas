@@ -29,8 +29,8 @@ class MustahiqController extends Controller
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('nik', 'like', "%{$search}%");
+                $q->where('name', 'ilike', "%{$search}%")
+                  ->orWhere('nik', 'ilike', "%{$search}%");
             });
         }
 
@@ -48,8 +48,9 @@ class MustahiqController extends Controller
 
     public function store(Request $request)
     {
+        $upz = $this->getUpz();
+
         $validated = $request->validate([
-            'upz_profile_id'           => 'required|exists:upz_profiles,id',
             'nik'                      => 'nullable|string|max:20',
             'name'                     => 'required|string|max:255',
             'asnaf_category'           => 'required|string',
@@ -63,6 +64,8 @@ class MustahiqController extends Controller
             'survey_date'              => 'nullable|date',
             'surveyor_name'            => 'nullable|string',
         ]);
+
+        $validated['upz_profile_id'] = $upz->id;
 
         $mustahiq = Mustahiq::create($validated);
 

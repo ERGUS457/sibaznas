@@ -69,7 +69,7 @@ class DashboardController extends Controller
         $totalAmilRetained    = (float) ZisCollection::where('upz_profile_id', $id)->sum('amil_amount');
         $totalDistributed     = (float) ZisDistribution::where('upz_profile_id', $id)->sum('amount');
         $totalRemittedToBaznas = (float) BaznasRemittance::where('upz_profile_id', $id)
-            ->where('status', 'verified_by_baznas')
+            ->whereIn('status', ['submitted', 'verified_by_baznas'])
             ->sum('amount_remitted');
         $availableZisCash     = max(0, $totalZisCollected - $totalDistributed - $totalRemittedToBaznas);
         $effectiveAmilPercentage = $totalZisCollected > 0

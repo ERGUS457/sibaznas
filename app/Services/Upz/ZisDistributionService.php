@@ -84,8 +84,11 @@ class ZisDistributionService
         $creditAccount = Account::where('code', '1-1103')->firstOrFail();
 
         $dDate = Carbon::parse($distribution->distribution_date);
-        $entryCount = JournalEntry::whereBetween('entry_date', [$dDate->copy()->startOfYear()->toDateString(), $dDate->copy()->endOfYear()->toDateString()])->count() + 1;
-        $entryNumber = sprintf('JV/%s/%04d', $dDate->format('Ym'), $entryCount);
+        $entryCount = JournalEntry::whereBetween('entry_date', [$dDate->copy()->startOfMonth()->toDateString(), $dDate->copy()->endOfMonth()->toDateString()])->count() + 1;
+        do {
+            $entryNumber = sprintf('JV/%s/%04d', $dDate->format('Ym'), $entryCount);
+            $entryCount++;
+        } while (JournalEntry::where('voucher_number', $entryNumber)->exists());
 
         $journalEntry = JournalEntry::create([
             'upz_profile_id' => $distribution->upz_profile_id,
