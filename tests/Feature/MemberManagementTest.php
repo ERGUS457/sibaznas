@@ -81,6 +81,20 @@ class MemberManagementTest extends TestCase
         $this->assertDatabaseHas('members', ['name' => 'Dewi Anggraini']);
     }
 
+    public function test_member_edit_page_does_not_500_when_table_is_missing(): void
+    {
+        // Binding model implisit men-query tabel members sebelum controller
+        // berjalan; saat tabel belum ada halaman edit harus membentuk ulang
+        // tabelnya lalu menjawab 404, bukan 500.
+        Schema::drop('members');
+
+        $this->actingAs($this->admin)
+            ->get(route('members.edit', 999))
+            ->assertNotFound();
+
+        $this->assertTrue(Schema::hasTable('members'));
+    }
+
     public function test_member_list_and_create_page_render(): void
     {
         $this->actingAs($this->admin);
