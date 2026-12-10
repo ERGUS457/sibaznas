@@ -16,10 +16,7 @@
                 <input type="date" id="as_of_date" name="as_of_date" value="{{ $asOfDate }}" class="border border-slate-300 rounded px-2 py-1.5 sm:py-1 focus:ring-1 focus:ring-black w-full sm:w-auto text-sm sm:text-xs">
                 <button type="submit" class="bg-slate-800 hover:bg-black text-white px-3 py-2 sm:py-1 rounded font-medium w-full sm:w-auto text-center text-sm sm:text-xs">Tampilkan</button>
             </form>
-            <button onclick="window.print()" class="bg-black hover:bg-slate-800 text-white font-medium text-xs px-3 py-2.5 sm:py-1.5 rounded shadow flex items-center justify-center gap-1.5 w-full sm:w-auto whitespace-nowrap">
-                <i class="fa-solid fa-print"></i>
-                <span>Cetak Lembar Laporan</span>
-            </button>
+            @include('partials.document-actions', ['variant' => 'report', 'printLabel' => 'Cetak Lembar Laporan'])
         </div>
     </div>
 

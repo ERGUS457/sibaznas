@@ -12,10 +12,7 @@
                 <p class="text-xs text-slate-500">Pilih lembar laporan resmi untuk dicetak sesuai format asli standar BAZNAS RI:</p>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="window.print()" class="bg-black hover:bg-slate-800 text-white font-medium text-xs px-3 py-1.5 rounded shadow flex items-center gap-1.5">
-                    <i class="fa-solid fa-print"></i>
-                    <span>Cetak Halaman Ini</span>
-                </button>
+                @include('partials.document-actions', ['variant' => 'report', 'printLabel' => 'Cetak Halaman Ini'])
             </div>
         </div>
 

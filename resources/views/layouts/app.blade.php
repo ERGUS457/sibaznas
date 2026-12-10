@@ -322,6 +322,24 @@
                 position:absolute !important; left:-99999px !important; top:-99999px !important; overflow:hidden !important; pointer-events:none !important;
             }
             .print-only { display:block !important; }
+
+            /* ===== TEMA KERTAS PUTIH FORMAL: monokrom, garis hitam, tanpa warna ===== */
+            @page { size:A4; margin:12mm; }
+            main, main table, main th, main td, main h1, main h2, main h3, main h4, main h5, main h6,
+            main p, main span, main strong, main b, main small, main li {
+                font-family:'Times New Roman', Times, Georgia, serif !important;
+                color:#000000 !important;
+            }
+            main { background:#ffffff !important; }
+            main [class*="bg-"] { background:#ffffff !important; }
+            main [class*="text-"] { color:#000000 !important; }
+            main [class*="border-"] { border-color:#000000 !important; }
+            main table { border:1px solid #000000 !important; }
+            main th, main td { border:1px solid #000000 !important; }
+            main thead th, main thead td { background:#f2f2f2 !important; font-weight:bold !important; }
+            main tbody th { background:#ffffff !important; }
+            main .rounded, main .rounded-lg, main .rounded-xl, main .rounded-2xl, main .rounded-3xl, main .rounded-full { border-radius:0 !important; }
+            main .shadow, main .shadow-sm, main .shadow-md, main .shadow-lg, main [class*="shadow"] { box-shadow:none !important; }
         }
     </style>
 
@@ -876,6 +894,91 @@
                 el.value = String(el.value || '').replace(/,/g, '');
             });
         }, true);
+    </script>
+    <script>
+        // Unduh data halaman sebagai file Excel (.xls) sederhana: hanya tabel,
+        // gaya monokrom (garis hitam, latar putih), tanpa warna.
+        window.exportExcel = function () {
+            const esc = function (value) {
+                return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            };
+
+            const main = document.querySelector('main') || document.body;
+            const lines = [];
+
+            const printHeader = document.querySelector('.print-only');
+            if (printHeader) {
+                printHeader.querySelectorAll('div').forEach(function (el) {
+                    const text = el.innerText.trim();
+                    if (text && !/^Dicetak:/.test(text)) lines.push(text);
+                });
+            } else {
+                const sheet = document.querySelector('.report-sheet');
+                if (sheet) {
+                    Array.from(sheet.children).slice(0, 2).forEach(function (child) {
+                        if (child.tagName === 'TABLE') return;
+                        child.innerText.split('\n').forEach(function (text) {
+                            text = text.trim();
+                            if (text) lines.push(text);
+                        });
+                    });
+                }
+            }
+            if (!lines.length) lines.push(document.title);
+
+            const uniqueLines = [];
+            lines.forEach(function (text) {
+                if (uniqueLines.indexOf(text) === -1) uniqueLines.push(text);
+            });
+
+            let body = '<table><tbody>';
+            uniqueLines.slice(0, 8).forEach(function (text, index) {
+                body += '<tr><td colspan="30" style="border:none;text-align:center;font-weight:bold;font-size:' + (index === 0 ? '12' : '11') + 'pt;">' + esc(text) + '</td></tr>';
+            });
+            body += '</tbody></table><br>';
+
+            const tableTitle = function (table) {
+                if (table.dataset.exportTitle) return table.dataset.exportTitle;
+                let prev = table.previousElementSibling;
+                while (prev && !prev.innerText.trim()) prev = prev.previousElementSibling;
+                if (prev && prev.tagName !== 'TABLE') {
+                    const text = prev.innerText.trim().replace(/\s+/g, ' ');
+                    if (text && text.length <= 100) return text;
+                }
+                return '';
+            };
+
+            Array.from(main.querySelectorAll('table')).forEach(function (table) {
+                if (table.closest('.no-print')) return;
+                if (!table.getClientRects().length) return;
+                const title = tableTitle(table);
+                if (title) {
+                    body += '<table><tbody><tr><td colspan="30" style="border:none;font-weight:bold;padding-top:10px;">' + esc(title) + '</td></tr></tbody></table>';
+                }
+                const clone = table.cloneNode(true);
+                clone.querySelectorAll('.no-print').forEach(function (el) { el.remove(); });
+                body += clone.outerHTML + '<br>';
+            });
+
+            const style = 'table{border-collapse:collapse}td,th{border:1px solid #000000;padding:2px 5px;font-family:Arial,Helvetica,sans-serif;font-size:10pt;vertical-align:top;background:#ffffff;color:#000000}th{background:#f2f2f2;font-weight:bold;text-align:center}';
+
+            const xlsHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8">'
+                + '<style>' + style + '</style></head><body>' + body + '</body></html>';
+
+            const blob = new Blob(['\ufeff', xlsHtml], { type: 'application/vnd.ms-excel;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const fileName = (document.title || 'laporan')
+                .replace(/[^a-z0-9]+/gi, '-')
+                .replace(/(^-|-$)/g, '')
+                .toLowerCase();
+            link.href = url;
+            link.download = fileName + '-' + new Date().toISOString().slice(0, 10) + '.xls';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        };
     </script>
     @stack('scripts')
     @include('partials.id-validation')

@@ -23,10 +23,7 @@
             <p class="text-xs text-slate-500">Mutasi dan saldo historis per akun Bagan Akun Standar (COA) DE ISAK 35.</p>
         </div>
         <div class="flex items-center gap-2 no-print">
-            <button type="button" onclick="window.print()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1.5">
-                <i class="fa-solid fa-print"></i>
-                <span>Cetak</span>
-            </button>
+            @include('partials.document-actions', ['variant' => 'sm', 'printLabel' => 'Cetak'])
             <a href="{{ route('accounts.index') }}" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold px-3 py-2 rounded-xl transition">
                 <i class="fa-solid fa-list-ul mr-1"></i> Kelola Akun
             </a>

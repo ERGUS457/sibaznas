@@ -15,10 +15,7 @@
             <p class="text-xs text-slate-500">Penerima manfaat zakat yang telah melalui proses asesmen dan verifikasi kelayakan syariah.</p>
         </div>
         <div class="flex items-center gap-2 no-print">
-            <button type="button" onclick="window.print()" class="inline-flex items-center space-x-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-sm px-4 py-2 rounded-xl transition">
-                <i class="fa-solid fa-print"></i>
-                <span>Cetak</span>
-            </button>
+            @include('partials.document-actions', ['variant' => 'sm', 'printLabel' => 'Cetak'])
             <a href="{{ route('mustahiqs.create') }}" class="inline-flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-4 py-2 rounded-xl shadow-sm transition">
                 <i class="fa-solid fa-user-plus"></i>
                 <span>Daftarkan Mustahiq Baru</span>

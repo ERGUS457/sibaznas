@@ -19,10 +19,7 @@
             <p class="text-xs text-slate-500">Pencatatan berpasangan transaksi penerimaan, penyaluran, dan setoran BAZNAS.</p>
         </div>
         <div class="flex items-center space-x-2 no-print">
-            <button type="button" onclick="window.print()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1.5">
-                <i class="fa-solid fa-print"></i>
-                <span>Cetak</span>
-            </button>
+            @include('partials.document-actions', ['variant' => 'sm', 'printLabel' => 'Cetak'])
             <a href="{{ route('journals.create') }}" class="clay-btn-sky text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 shadow-xs">
                 <i class="fa-solid fa-plus text-[11px]"></i>
                 <span>Input Transaksi Keuangan</span>
@@ -73,7 +70,7 @@
                 </div>
             </div>
 
-            <div class="overflow-x-auto border border-slate-200 rounded-xl shadow-2xs"><table class="w-full text-xs text-left">
+            <div class="overflow-x-auto border border-slate-200 rounded-xl shadow-2xs"><table class="w-full text-xs text-left" data-export-title="{{ $entry->entry_number }} - {{ $entry->entry_date->format('d/m/Y') }} - {{ $entry->memo }}">
                 <thead class="bg-slate-100/50 text-slate-500 uppercase tracking-wider text-[10px] border-b border-slate-200">
                     <tr>
                         <th class="p-2.5">Kode</th>
