@@ -86,7 +86,7 @@
                     <tr class="hover:bg-slate-50/50">
                         <td class="p-2.5 font-mono text-slate-900 font-medium">{{ $item->account->code }}</td>
                         <td class="p-2.5 font-semibold {{ $item->credit > 0 ? 'pl-6 text-slate-600' : 'text-slate-900' }}">
-                            {{ $item->account->name }}
+                            {{ $item->account->name }}<span class="print-only-inline"> ({{ $item->account->classification_label }})</span>
                         </td>
                         <td class="p-2.5 no-print">
                             <span class="text-[10px] px-2 py-0.5 rounded-full {{ in_array(strtoupper((string)$item->restriction_type), ['WITH_RESTRICTION', 'DENGAN_PEMBATASAN']) ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200' }}">

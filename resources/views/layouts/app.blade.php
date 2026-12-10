@@ -262,6 +262,7 @@
 
         /* ===================== PRINT — force light paper ===================== */
         .print-only { display: none !important; }
+        .print-only-inline { display: none !important; }
 
         @media print {
             :root { color-scheme: light !important; }
@@ -322,6 +323,7 @@
                 position:absolute !important; left:-99999px !important; top:-99999px !important; overflow:hidden !important; pointer-events:none !important;
             }
             .print-only { display:block !important; }
+            .print-only-inline { display:inline !important; }
 
             /* ===== TEMA KERTAS PUTIH FORMAL: monokrom, garis hitam, tanpa warna ===== */
             @page { size:A4; margin:12mm; }

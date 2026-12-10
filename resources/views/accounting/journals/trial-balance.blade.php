@@ -36,7 +36,7 @@
                     @forelse($rows as $row)
                     <tr class="hover:bg-slate-50 transition">
                         <td class="p-3 font-mono font-medium text-slate-900">{{ $row['account']->code }}</td>
-                        <td class="p-3 font-semibold text-slate-800">{{ $row['account']->name }}</td>
+                        <td class="p-3 font-semibold text-slate-800">{{ $row['account']->name }}<span class="print-only-inline"> ({{ $row['account']->classification_label }})</span></td>
                         <td class="p-3 no-print">
                             <span class="inline-block text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                                 {{ $row['account']->classification_label }}

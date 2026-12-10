@@ -71,7 +71,7 @@ class PrintAndExcelTest extends TestCase
         }
     }
 
-    public function test_classification_columns_are_hidden_when_printed(): void
+    public function test_classification_text_moves_beside_account_name_when_printed(): void
     {
         $this->actingAs($this->admin);
 
@@ -87,7 +87,7 @@ class PrintAndExcelTest extends TestCase
 
         $entry = JournalEntry::create([
             'upz_profile_id' => $this->admin->upz_profile_id,
-            'entry_date' => now()->toDateString(),
+            'entry_date' => now()->subDay()->toDateString(),
             'voucher_number' => 'JV/PRINT/0001',
             'description' => 'Uji kolom klasifikasi tersembunyi saat cetak',
             'source_module' => 'GENERAL',
@@ -101,15 +101,22 @@ class PrintAndExcelTest extends TestCase
             'restriction_type' => 'WITHOUT_RESTRICTION',
         ]);
 
+        // Kolom terpisah disembunyikan saat cetak, tetapi teks klasifikasinya
+        // dipertahankan sebagai teks biasa tepat di samping nama akun. Karena
+        // span ini hanya `print-only-inline` (bukan `no-print`), span juga ikut
+        // terbawa ke file Excel.
         $this->get(route('journals.index'))
             ->assertStatus(200)
             ->assertSee('no-print">Klasifikasi ISAK 35', false)
-            ->assertSee('p-2.5 no-print', false);
+            ->assertSee('p-2.5 no-print', false)
+            ->assertSee('<span class="print-only-inline"> (Aset Lancar)</span>', false)
+            ->assertSee('.print-only-inline { display:inline !important; }', false);
 
         $this->get(route('journals.trial-balance'))
             ->assertStatus(200)
             ->assertSee('no-print">Klasifikasi DE ISAK 35', false)
-            ->assertSee('p-3 no-print', false);
+            ->assertSee('p-3 no-print', false)
+            ->assertSee('<span class="print-only-inline"> (Aset Lancar)</span>', false);
     }
 
     public function test_excel_export_script_uses_formal_monochrome_theme(): void
