@@ -75,7 +75,7 @@
                     <tr>
                         <th class="p-2.5">Kode</th>
                         <th class="p-2.5">Nama Akun</th>
-                        <th class="p-2.5">Klasifikasi ISAK 35</th>
+                        <th class="p-2.5 no-print">Klasifikasi ISAK 35</th>
                         <th class="p-2.5">Keterangan Baris</th>
                         <th class="p-2.5 text-right">Debit (Rp)</th>
                         <th class="p-2.5 text-right">Kredit (Rp)</th>
@@ -88,7 +88,7 @@
                         <td class="p-2.5 font-semibold {{ $item->credit > 0 ? 'pl-6 text-slate-600' : 'text-slate-900' }}">
                             {{ $item->account->name }}
                         </td>
-                        <td class="p-2.5">
+                        <td class="p-2.5 no-print">
                             <span class="text-[10px] px-2 py-0.5 rounded-full {{ in_array(strtoupper((string)$item->restriction_type), ['WITH_RESTRICTION', 'DENGAN_PEMBATASAN']) ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200' }}">
                                 {{ $item->account->classification_label }}
                             </span>

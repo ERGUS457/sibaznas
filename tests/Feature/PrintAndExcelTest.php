@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Accounting\Account;
+use App\Models\Accounting\JournalEntry;
+use App\Models\Accounting\JournalItem;
 use App\Models\Upz\UpzProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -66,6 +69,47 @@ class PrintAndExcelTest extends TestCase
                 ->assertSee('exportExcel()', false)
                 ->assertSee('Excel');
         }
+    }
+
+    public function test_classification_columns_are_hidden_when_printed(): void
+    {
+        $this->actingAs($this->admin);
+
+        // Header kolom Klasifikasi pada Jurnal Umum hanya dirender per jurnal,
+        // jadi buat satu jurnal uji agar header & selnya muncul di halaman.
+        $account = Account::create([
+            'code' => '1-1101',
+            'name' => 'Kas',
+            'category' => 'ASSET',
+            'sub_category' => 'CURRENT_ASSET',
+            'normal_balance' => 'DEBIT',
+        ]);
+
+        $entry = JournalEntry::create([
+            'upz_profile_id' => $this->admin->upz_profile_id,
+            'entry_date' => now()->toDateString(),
+            'voucher_number' => 'JV/PRINT/0001',
+            'description' => 'Uji kolom klasifikasi tersembunyi saat cetak',
+            'source_module' => 'GENERAL',
+        ]);
+
+        JournalItem::create([
+            'journal_entry_id' => $entry->id,
+            'account_id' => $account->id,
+            'debit' => 100000,
+            'credit' => 0,
+            'restriction_type' => 'WITHOUT_RESTRICTION',
+        ]);
+
+        $this->get(route('journals.index'))
+            ->assertStatus(200)
+            ->assertSee('no-print">Klasifikasi ISAK 35', false)
+            ->assertSee('p-2.5 no-print', false);
+
+        $this->get(route('journals.trial-balance'))
+            ->assertStatus(200)
+            ->assertSee('no-print">Klasifikasi DE ISAK 35', false)
+            ->assertSee('p-3 no-print', false);
     }
 
     public function test_excel_export_script_uses_formal_monochrome_theme(): void

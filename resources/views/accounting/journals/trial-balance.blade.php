@@ -27,7 +27,7 @@
                     <tr>
                         <th class="p-3">Kode Akun</th>
                         <th class="p-3">Nama Akun</th>
-                        <th class="p-3">Klasifikasi DE ISAK 35</th>
+                        <th class="p-3 no-print">Klasifikasi DE ISAK 35</th>
                         <th class="p-3 text-right">Debit (Rp)</th>
                         <th class="p-3 text-right">Kredit (Rp)</th>
                     </tr>
@@ -37,7 +37,7 @@
                     <tr class="hover:bg-slate-50 transition">
                         <td class="p-3 font-mono font-medium text-slate-900">{{ $row['account']->code }}</td>
                         <td class="p-3 font-semibold text-slate-800">{{ $row['account']->name }}</td>
-                        <td class="p-3">
+                        <td class="p-3 no-print">
                             <span class="inline-block text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                                 {{ $row['account']->classification_label }}
                             </span>
