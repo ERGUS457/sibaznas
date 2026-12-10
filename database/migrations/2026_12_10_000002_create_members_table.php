@@ -11,6 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // MemberController dapat membuat tabel ini lebih dulu saat production
+        // belum sempat menjalankan migrasi; buat migrasi tetap aman dijalankan.
+        if (Schema::hasTable('members')) {
+            return;
+        }
+
         Schema::create('members', function (Blueprint $table) {
             $table->id();
             $table->foreignId('upz_profile_id')->constrained('upz_profiles')->cascadeOnDelete();

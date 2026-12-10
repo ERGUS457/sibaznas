@@ -5,10 +5,53 @@ namespace App\Http\Controllers\Upz;
 use App\Http\Controllers\Controller;
 use App\Models\Upz\Member;
 use App\Models\Upz\UpzProfile;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class MemberController extends Controller
 {
+    public function __construct()
+    {
+        $this->ensureMembersTableExists();
+    }
+
+    /**
+     * Tabel members dibuat otomatis bila migrasi belum dijalankan di
+     * database production (mis. Vercel tanpa akses terminal), supaya
+     * halaman Kelola Anggota tidak error 500. Definisi tabel sama
+     * persis dengan migration create_members_table.
+     */
+    protected function ensureMembersTableExists(): void
+    {
+        if (Schema::hasTable('members')) {
+            return;
+        }
+
+        try {
+            Schema::create('members', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('upz_profile_id')->constrained('upz_profiles')->cascadeOnDelete();
+                $table->string('name');
+                $table->string('position');
+                $table->string('phone')->nullable();
+                $table->string('email')->nullable();
+                $table->text('address')->nullable();
+                $table->date('start_date')->nullable();
+                $table->date('end_date')->nullable();
+                $table->text('notes')->nullable();
+                $table->boolean('is_active')->default(true);
+                $table->timestamps();
+
+                $table->index(['upz_profile_id', 'position']);
+            });
+        } catch (\Throwable $e) {
+            // Request lain mungkin sudah membuat tabelnya lebih dulu.
+            if (! Schema::hasTable('members')) {
+                throw $e;
+            }
+        }
+    }
     protected function getUpz(): UpzProfile
     {
         $user = auth()->user();

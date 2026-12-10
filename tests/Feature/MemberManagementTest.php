@@ -58,6 +58,29 @@ class MemberManagementTest extends TestCase
             ->assertSee('Kelola Anggota');
     }
 
+    public function test_member_pages_recreate_table_when_migration_has_not_run_yet(): void
+    {
+        // Simulasi production sebelum migrasi dijalankan: halaman Kelola
+        // Anggota membuat tabelnya sendiri sehingga tidak ikut 500.
+        Schema::drop('members');
+        $this->assertFalse(Schema::hasTable('members'));
+
+        $this->actingAs($this->admin)
+            ->get(route('members.index'))
+            ->assertStatus(200)
+            ->assertSee('Kelola Anggota');
+
+        $this->assertTrue(Schema::hasTable('members'));
+
+        $this->post(route('members.store'), [
+            'name' => 'Dewi Anggraini',
+            'position' => 'Sekretaris',
+            'is_active' => '1',
+        ])->assertRedirect(route('members.index'));
+
+        $this->assertDatabaseHas('members', ['name' => 'Dewi Anggraini']);
+    }
+
     public function test_member_list_and_create_page_render(): void
     {
         $this->actingAs($this->admin);
