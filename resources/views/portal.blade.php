@@ -320,7 +320,7 @@
                         </div>
                         <div class="flex items-center gap-2.5">
                             <i class="fa-solid fa-circle-check text-slate-700 text-sm"></i>
-                            <span>Laporan Posisi Keuangan (Format A)</span>
+                            <span>Laporan Posisi Keuangan</span>
                         </div>
                         <div class="flex items-center gap-2.5">
                             <i class="fa-solid fa-circle-check text-slate-700 text-sm"></i>
