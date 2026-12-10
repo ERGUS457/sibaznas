@@ -282,6 +282,13 @@ class AccountManagementTest extends TestCase
 
         $this->assertDatabaseHas('accounts', ['id' => $used->id]);
 
+        // Hapus akun memakai popup SweetAlert2 (data-confirm), bukan confirm() bawaan browser
+        $this->get(route('accounts.index'))
+            ->assertStatus(200)
+            ->assertSee('data-confirm', false)
+            ->assertSee('data-confirm-title="Hapus akun?"', false)
+            ->assertDontSee('onsubmit="return confirm', false);
+
         $unused = Account::create([
             'code'           => '1-1998',
             'name'           => 'Akun Tanpa Jurnal',

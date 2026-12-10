@@ -85,7 +85,10 @@
                                 <a href="{{ route('accounts.edit', $account) }}" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg transition" title="Edit akun">
                                     <i class="fa-solid fa-pen-to-square"></i> Edit
                                 </a>
-                                <form method="POST" action="{{ route('accounts.destroy', $account) }}" data-confirm="{{ 'Hapus akun ' . $account->code . ' - ' . $account->name . '?' }}" onsubmit="return confirm(this.dataset.confirm);">
+                                <form method="POST" action="{{ route('accounts.destroy', $account) }}"
+                                      data-confirm="{{ 'Akun ' . $account->code . ' - ' . $account->name . ' akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.' }}"
+                                      data-confirm-title="Hapus akun?"
+                                      data-confirm-button="Ya, Hapus">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-semibold px-2.5 py-1.5 rounded-lg transition" title="Hapus akun">

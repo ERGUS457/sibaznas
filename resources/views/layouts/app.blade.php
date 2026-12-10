@@ -772,6 +772,70 @@
             });
         @endif
 
+        // Konfirmasi global: setiap form/link dengan atribut data-confirm memakai popup SweetAlert2.
+        // Atribut opsional: data-confirm-title, data-confirm-button, data-confirm-cancel, data-confirm-icon, data-confirm-danger="false".
+        (function () {
+            function runConfirmed(el) {
+                if (el.tagName === 'A') {
+                    window.location.href = el.href;
+                    return;
+                }
+                el.dataset.confirmBypass = '1';
+                if (typeof el.requestSubmit === 'function') {
+                    el.requestSubmit();
+                } else {
+                    el.submit();
+                }
+            }
+
+            function ask(el) {
+                const question = el.dataset.confirm || 'Lanjutkan aksi ini?';
+                const confirmed = function () { runConfirmed(el); };
+
+                if (typeof Swal === 'undefined') {
+                    if (window.confirm(question)) confirmed();
+                    return;
+                }
+
+                const danger = el.dataset.confirmDanger !== 'false';
+
+                Swal.fire({
+                    title: el.dataset.confirmTitle || 'Konfirmasi',
+                    text: question,
+                    icon: el.dataset.confirmIcon || (danger ? 'warning' : 'question'),
+                    showCancelButton: true,
+                    confirmButtonText: el.dataset.confirmButton || (danger ? 'Ya, Hapus' : 'Ya, Lanjutkan'),
+                    cancelButtonText: el.dataset.confirmCancel || 'Batal',
+                    confirmButtonColor: danger ? '#e11d48' : '#0284c7',
+                    cancelButtonColor: '#64748b',
+                    reverseButtons: true,
+                    focusCancel: true
+                }).then(function (result) {
+                    if (result.isConfirmed) confirmed();
+                });
+            }
+
+            document.addEventListener('submit', function (e) {
+                const form = e.target;
+                if (!form || !form.dataset || !form.dataset.confirm) return;
+                if (form.dataset.confirmBypass === '1') {
+                    delete form.dataset.confirmBypass;
+                    return;
+                }
+                e.preventDefault();
+                e.stopPropagation();
+                ask(form);
+            }, true);
+
+            document.addEventListener('click', function (e) {
+                const link = e.target.closest ? e.target.closest('a[data-confirm]') : null;
+                if (!link || link.dataset.confirmBypass === '1') return;
+                e.preventDefault();
+                e.stopPropagation();
+                ask(link);
+            }, true);
+        })();
+
         // Format otomatis nominal Rupiah dengan tanda koma untuk ribuan (contoh: 1,000 / 2,500,000)
         // Aman untuk input bertitik Indonesia (mis. 1.000.000 -> 1,000,000, tidak terpotong menjadi 1.00)
         window.formatNominalComma = function (val) {
