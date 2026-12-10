@@ -60,6 +60,7 @@ class PrintAndExcelTest extends TestCase
             'remittances.index',
             'muzakkis.index',
             'mustahiqs.index',
+            'members.index',
         ];
 
         foreach ($pages as $route) {

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Accounting\JournalEntry;
 use App\Models\Upz\BaznasRemittance;
+use App\Models\Upz\Member;
 use App\Models\Upz\Mustahiq;
 use App\Models\Upz\Muzakki;
 use App\Models\Upz\UpzProfile;
@@ -38,6 +39,7 @@ class PortalController extends Controller
             ->sum('amount_remitted');
         $muzakkiCount = Muzakki::where('upz_profile_id', $upz->id)->count();
         $mustahiqCount = Mustahiq::where('upz_profile_id', $upz->id)->count();
+        $memberCount = Member::where('upz_profile_id', $upz->id)->active()->count();
         $effectiveAmilPercentage = $totalZisCollected > 0
             ? ($totalAmilRetained / $totalZisCollected) * 100
             : 0;
@@ -54,7 +56,8 @@ class PortalController extends Controller
             'totalRemitted',
             'effectiveAmilPercentage',
             'muzakkiCount',
-            'mustahiqCount'
+            'mustahiqCount',
+            'memberCount'
         ));
     }
 }

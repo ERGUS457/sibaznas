@@ -130,6 +130,9 @@
                 <a href="{{ route('profile.show') }}#akun" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 text-xs font-bold hover:bg-slate-50 transition">
                     <i class="fa-solid fa-user-gear text-[11px] text-slate-500"></i> Akun
                 </a>
+                <a href="{{ route('members.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600 text-xs font-bold hover:bg-slate-50 transition">
+                    <i class="fa-solid fa-user-group text-[11px] text-slate-500"></i> Kelola Anggota
+                </a>
                 <div class="h-6 w-px bg-slate-200 dark:bg-slate-600 mx-1"></div>
                 <button type="button" onclick="document.documentElement.classList.toggle('dark'); try{localStorage.setItem('theme', document.documentElement.classList.contains('dark')?'dark':'light')}catch(e){}" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-xs font-semibold hover:bg-slate-50 transition" title="Ganti tema">
                     <i class="fa-solid fa-moon hidden dark:inline text-slate-300"></i><i class="fa-solid fa-sun dark:hidden text-amber-500"></i> Tema
@@ -168,6 +171,14 @@
                             <span class="flex-1 min-w-0">
                                 <span class="block text-sm font-bold text-slate-900 dark:text-white leading-none">Akun</span>
                                 <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-1">Username, email & password</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
+                        </a>
+                        <a href="{{ route('members.index') }}" @click="open=false" class="flex items-center gap-3 w-full px-3 py-3 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700/50 border border-transparent hover:border-slate-200 dark:hover:border-slate-600 text-left transition">
+                            <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-user-group text-sm"></i></span>
+                            <span class="flex-1 min-w-0">
+                                <span class="block text-sm font-bold text-slate-900 dark:text-white leading-none">Kelola Anggota</span>
+                                <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-1">Pengurus & masa jabatan organisasi</span>
                             </span>
                             <i class="fa-solid fa-chevron-right text-slate-300 text-xs"></i>
                         </a>
@@ -396,6 +407,25 @@
 
         </div>
 
+        <!-- CARD 3: KELOLA ANGGOTA / KEPENGURUSAN ORGANISASI -->
+        <div class="formal-card p-5 sm:p-6 mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4 min-w-0">
+                <div class="w-12 h-12 rounded-lg bg-slate-700 text-white flex items-center justify-center text-xl shadow-xs flex-shrink-0">
+                    <i class="fa-solid fa-user-group"></i>
+                </div>
+                <div class="min-w-0">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white tracking-tight">Kelola Anggota</h3>
+                    <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mt-0.5">
+                        Daftar pengurus dan anggota organisasi beserta jabatan dan masa jabatan — untuk kelanjutan kepengurusan antar periode.
+                        <span class="font-semibold text-slate-800 dark:text-slate-200">{{ $memberCount }} anggota aktif</span>
+                    </p>
+                </div>
+            </div>
+            <a href="{{ route('members.index') }}" class="btn-formal-outline px-5 py-2.5 text-sm flex items-center justify-center gap-2 flex-shrink-0">
+                <span>Buka Kelola Anggota</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+            </a>
+        </div>
 
     </main>
 

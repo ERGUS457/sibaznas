@@ -11,6 +11,7 @@ use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Upz\BaznasRemittanceController;
+use App\Http\Controllers\Upz\MemberController;
 use App\Http\Controllers\Upz\MustahiqController;
 use App\Http\Controllers\Upz\MuzakkiController;
 use App\Http\Controllers\Upz\ZisCollectionController;
@@ -71,6 +72,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     // UPZ Module 1: Master Data (Muzakki & Mustahiq)
     Route::resource('muzakkis', MuzakkiController::class)->only(['index', 'create', 'store']);
     Route::resource('mustahiqs', MustahiqController::class)->only(['index', 'create', 'store']);
+
+    // Kepengurusan Organisasi: Kelola Anggota
+    Route::resource('members', MemberController::class)->except(['show']);
 
     // Module 2: Accounting & General Ledger
     Route::get('journals', [JournalController::class, 'index'])->name('journals.index');

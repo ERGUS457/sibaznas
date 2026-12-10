@@ -60,6 +60,11 @@ class UpzProfile extends Model
         return $this->hasMany(Mustahiq::class);
     }
 
+    public function members(): HasMany
+    {
+        return $this->hasMany(Member::class);
+    }
+
     public function collections(): HasMany
     {
         return $this->hasMany(ZisCollection::class);

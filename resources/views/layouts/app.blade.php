@@ -366,6 +366,7 @@
         || request()->routeIs('remittances.*') 
         || request()->routeIs('muzakkis.*') 
         || request()->routeIs('mustahiqs.*') 
+        || request()->routeIs('members.*')
         || request()->routeIs('reports.perbaznas*');
 @endphp
 
@@ -554,6 +555,10 @@
                             <a href="{{ route('mustahiqs.index') }}" class="flex items-center space-x-3 px-3.5 py-2 rounded-2xl {{ request()->routeIs('mustahiqs.*') ? 'clay-card-soft font-bold text-emerald-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }} transition">
                                 <i class="fa-solid fa-people-roof w-4 text-center {{ request()->routeIs('mustahiqs.*') ? 'text-emerald-600' : 'text-slate-400' }}"></i>
                                 <span>Data Mustahik</span>
+                            </a>
+                            <a href="{{ route('members.index') }}" class="flex items-center space-x-3 px-3.5 py-2 rounded-2xl {{ request()->routeIs('members.*') ? 'clay-card-soft font-bold text-emerald-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }} transition">
+                                <i class="fa-solid fa-user-group w-4 text-center {{ request()->routeIs('members.*') ? 'text-emerald-600' : 'text-slate-400' }}"></i>
+                                <span>Kelola Anggota</span>
                             </a>
                         </div>
                     </div>
