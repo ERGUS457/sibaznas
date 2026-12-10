@@ -26,7 +26,7 @@ class UpzAndIsak35IntegrationTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
         $response->assertSee('SILVER-ZIS');
-        $response->assertSee('DE ISAK 35 FORMAT A');
+        $response->assertSee('DE ISAK 35');
         $response->assertSee('Total Pengumpulan ZIS');
     }
 

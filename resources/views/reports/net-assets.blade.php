@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Perubahan Aset Neto (DE ISAK 35 Format A)')
+@section('title', 'Laporan Perubahan Aset Neto (DE ISAK 35)')
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6 print:max-w-none print:space-y-0 print:m-0 print:p-0">
@@ -133,7 +133,7 @@
         <!-- Footnote as in DE ISAK 35 Page 26 -->
         <div class="mt-6 text-[11px] text-black space-y-1">
             <p>***) Entitas menyajikan informasi penghasilan komprehensif lain tersebut sesuai dengan kelas aset netonya (misalnya, jika penghasilan komprehensif lain berasal dari aset neto dengan pembatasan, maka disajikan dalam kelas aset neto dengan pembatasan).</p>
-            <p class="font-bold">(A) Lihat Laporan Posisi Keuangan (Format A).</p>
+            <p class="font-bold">(A) Lihat Laporan Posisi Keuangan.</p>
         </div>
 
         <!-- Official Signatures (Clean, no text obstructing signature area) -->

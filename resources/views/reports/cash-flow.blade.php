@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Arus Kas (DE ISAK 35 Format A)')
+@section('title', 'Laporan Arus Kas (DE ISAK 35)')
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6 print:max-w-none print:space-y-0 print:m-0 print:p-0">

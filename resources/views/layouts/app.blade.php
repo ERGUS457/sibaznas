@@ -463,7 +463,7 @@
                         </div>
                     </div>
 
-                    <!-- 4 Laporan Pokok DE ISAK 35 Format A -->
+                    <!-- 4 Laporan Pokok DE ISAK 35 -->
                     <div>
                         <div class="px-3 mb-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center justify-between gap-2">
                             <span class="truncate">Laporan DE ISAK 35</span>

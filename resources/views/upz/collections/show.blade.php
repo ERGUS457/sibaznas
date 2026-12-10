@@ -69,7 +69,7 @@
             <div class="flex items-center justify-between mb-3">
                 <h3 class="text-xs font-bold text-slate-700 uppercase flex items-center gap-2">
                     <i class="fa-solid fa-book text-indigo-600"></i>
-                    <span>Jurnal Akuntansi Otomatis (DE ISAK 35 Format A)</span>
+                    <span>Jurnal Akuntansi Otomatis (DE ISAK 35)</span>
                 </h3>
                 <span class="text-xs font-mono font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
                     {{ $collection->journalEntry->entry_number }}

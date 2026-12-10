@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Posisi Keuangan (DE ISAK 35 Format A)')
+@section('title', 'Laporan Posisi Keuangan (DE ISAK 35)')
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6 print:max-w-none print:space-y-0 print:m-0 print:p-0">
     <!-- Action Bar (Strictly Hidden on Print) -->
     <div class="no-print print:hidden flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
         <div>
-            <h1 class="text-base font-bold text-slate-900">Laporan Posisi Keuangan (DE ISAK 35 Format A)</h1>
+            <h1 class="text-base font-bold text-slate-900">Laporan Posisi Keuangan (DE ISAK 35)</h1>
             <p class="text-xs text-slate-500">Format resmi entitas berorientasi nirlaba sesuai lampiran Draf Eksposur ISAK 35 (Hal. 21).</p>
         </div>
         <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 w-full lg:w-auto">

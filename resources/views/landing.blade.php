@@ -278,12 +278,12 @@
         </section>
 
         <!-- ============================================================= -->
-        <!-- 3. LAPORAN 2: AKUNTANSI ISAK 35 (FORMAT A)                      -->
+        <!-- 3. LAPORAN 2: AKUNTANSI ISAK 35                      -->
         <!-- ============================================================= -->
         <section id="laporan-akuntansi" class="space-y-8 scroll-mt-24">
             <div class="text-center space-y-2">
                 <span class="text-xs font-bold text-sky-700 uppercase tracking-wider clay-pill px-3.5 py-1 bg-sky-50 inline-block">
-                    Laporan 2 &bull; DE ISAK 35 Format A (IAI)
+                    Laporan 2 &bull; DE ISAK 35 (IAI)
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
                     Laporan Akuntansi Keuangan Entitas Nirlaba
@@ -320,7 +320,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
                 <!-- 1. Posisi Keuangan -->
                 <div class="clay-card clay-card-interactive p-6 space-y-3">
-                    <div class="text-xs font-bold text-emerald-700">01. Format A (Hal. 21)</div>
+                    <div class="text-xs font-bold text-emerald-700">01. Hal. 21</div>
                     <h3 class="text-base font-bold text-slate-900">Laporan Posisi Keuangan</h3>
                     <p class="text-xs text-slate-500 leading-relaxed">
                         Neraca entitas nirlaba yang menyajikan Aset Lancar, Aset Tetap, Liabilitas Penyetoran, dan Ekuitas Aset Neto (Tanpa Pembatasan Amil &amp; Dengan Pembatasan ZIS).
@@ -329,7 +329,7 @@
 
                 <!-- 2. Penghasilan Komprehensif -->
                 <div class="clay-card clay-card-interactive p-6 space-y-3">
-                    <div class="text-xs font-bold text-emerald-700">02. Format A (Hal. 24)</div>
+                    <div class="text-xs font-bold text-emerald-700">02. Hal. 24</div>
                     <h3 class="text-base font-bold text-slate-900">Penghasilan Komprehensif</h3>
                     <p class="text-xs text-slate-500 leading-relaxed">
                         Laporan aktivitas yang menyajikan pendapatan donasi muzaki, beban operasional amil, beban bantuan mustahik, dan surplus/defisit bersih periode berjalan.
@@ -338,7 +338,7 @@
 
                 <!-- 3. Perubahan Aset Neto -->
                 <div class="clay-card clay-card-interactive p-6 space-y-3">
-                    <div class="text-xs font-bold text-emerald-700">03. Format A (Hal. 26)</div>
+                    <div class="text-xs font-bold text-emerald-700">03. Hal. 26</div>
                     <h3 class="text-base font-bold text-slate-900">Perubahan Aset Neto</h3>
                     <p class="text-xs text-slate-500 leading-relaxed">
                         Menelusuri mutasi saldo awal dana amil dan dana ZIS, penerimaan periode berjalan, alokasi penggunaan, serta saldo akhir aset neto siap disalurkan.
@@ -347,7 +347,7 @@
 
                 <!-- 4. Arus Kas -->
                 <div class="clay-card clay-card-interactive p-6 space-y-3">
-                    <div class="text-xs font-bold text-emerald-700">04. Format A (Hal. 27)</div>
+                    <div class="text-xs font-bold text-emerald-700">04. Hal. 27</div>
                     <h3 class="text-base font-bold text-slate-900">Laporan Arus Kas</h3>
                     <p class="text-xs text-slate-500 leading-relaxed">
                         Metode langsung untuk memetakan arus kas masuk dari muzaki, pembayaran kas untuk program mustahik, serta saldo akhir kas dan setara kas di rekening UPZ.
@@ -419,10 +419,10 @@
             <div class="flex items-center space-x-2">
                 <span class="font-extrabold text-slate-800">SILVER-ZIS</span>
                 <span>&bull;</span>
-                <span>Terintegrasi DE ISAK 35 FORMAT A</span>
+                <span>Terintegrasi DE ISAK 35</span>
             </div>
             <div>
-                Standar: <strong>DE ISAK 35 Format A Entitas Nirlaba</strong>
+                Standar: <strong>DE ISAK 35 Entitas Nirlaba</strong>
             </div>
         </div>
     </footer>

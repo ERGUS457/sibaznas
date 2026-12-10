@@ -11,7 +11,7 @@
             <div class="flex items-center gap-2">
                 <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Panel Kerja Aplikasi</h1>
                 <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-full border border-emerald-300/60">
-                    DE ISAK 35 FORMAT A
+                    DE ISAK 35
                 </span>
             </div>
             <p class="text-xs text-slate-500">Pilih laporan kerja sesuai tugas operasional atau laporan keuangan</p>
@@ -213,7 +213,7 @@
     </div>
 
     <!-- ============================================================= -->
-    <!-- TAB 2: AKUNTANSI & DE ISAK 35 (FORMAT A)                      -->
+    <!-- TAB 2: AKUNTANSI & DE ISAK 35                      -->
     <!-- ============================================================= -->
     <div x-show="activeTab === 'akuntansi'" x-cloak x-transition:enter="transition ease-out duration-150" x-transition:enter-start="opacity-0 translate-y-1" x-transition:enter-end="opacity-100 translate-y-0" class="space-y-6">
 
@@ -221,7 +221,7 @@
         <div class="clay-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1">
                 <h2 class="text-sm font-extrabold text-slate-900">Ikhtisar Laporan Keuangan DE ISAK 35</h2>
-                <p class="text-xs text-slate-500">Format A Entitas Nirlaba &bull; Otomatis dari laporan operasional UPZ</p>
+                <p class="text-xs text-slate-500">Entitas Nirlaba &bull; Otomatis dari laporan operasional UPZ</p>
             </div>
             <div>
                 @if($financialPosition['is_balanced'] ?? true)
@@ -295,11 +295,11 @@
             </div>
         </div>
 
-        <!-- 4 Laporan Keuangan DE ISAK 35 Format A (Direct Clay Access) -->
+        <!-- 4 Laporan Keuangan DE ISAK 35 (Direct Clay Access) -->
         <div class="clay-card p-6 space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
                 <div>
-                    <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">4 Laporan Keuangan Resmi (DE ISAK 35 Format A)</h3>
+                    <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider">4 Laporan Keuangan Resmi (DE ISAK 35)</h3>
                     <p class="text-xs text-slate-500 mt-0.5">Laporan standar akuntansi IAI untuk audit KAP dan pertanggungjawaban BAZNAS</p>
                 </div>
                 <div class="flex items-center space-x-2.5">
