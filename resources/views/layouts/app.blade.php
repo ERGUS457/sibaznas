@@ -261,6 +261,8 @@
         }
 
         /* ===================== PRINT — force light paper ===================== */
+        .print-only { display: none !important; }
+
         @media print {
             :root { color-scheme: light !important; }
             @page { size: A4 portrait; margin: 10mm 12mm 12mm 12mm; }

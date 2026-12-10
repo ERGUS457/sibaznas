@@ -232,6 +232,24 @@ class AccountManagementTest extends TestCase
             ->assertSee('Tidak ada mutasi transaksi');
     }
 
+    public function test_print_feature_available_on_journal_ledger_and_trial_balance(): void
+    {
+        $this->actingAs($this->admin);
+
+        $pages = [
+            route('journals.index'),
+            route('journals.ledger'),
+            route('journals.trial-balance'),
+        ];
+
+        foreach ($pages as $url) {
+            $this->get($url)
+                ->assertStatus(200)
+                ->assertSee('window.print()', false)
+                ->assertSee('print-only', false);
+        }
+    }
+
     public function test_account_in_use_cannot_be_deleted_and_unused_account_can(): void
     {
         $this->actingAs($this->admin);

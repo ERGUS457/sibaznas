@@ -10,14 +10,23 @@
         $toLabel   = request('end_date') ? \Carbon\Carbon::parse(request('end_date'))->format('d/m/Y') : 'Sekarang';
         $periodLabel = $fromLabel . ' &ndash; ' . $toLabel;
     }
+    $printSubtitle = ($selectedAccount
+            ? 'Akun ' . $selectedAccount->code . ' - ' . $selectedAccount->name
+            : 'Semua Akun')
+        . ' • Periode ' . str_replace('&ndash;', '-', $periodLabel);
 @endphp
+@include('partials.print-header', ['printTitle' => 'Buku Besar', 'printSubtitle' => $printSubtitle])
 <div class="space-y-6">
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
+        <div class="no-print">
             <h1 class="text-xl font-bold text-slate-900">Buku Besar</h1>
             <p class="text-xs text-slate-500">Mutasi dan saldo historis per akun Bagan Akun Standar (COA) DE ISAK 35.</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 no-print">
+            <button type="button" onclick="window.print()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i>
+                <span>Cetak</span>
+            </button>
             <a href="{{ route('accounts.index') }}" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-semibold px-3 py-2 rounded-xl transition">
                 <i class="fa-solid fa-list-ul mr-1"></i> Kelola Akun
             </a>

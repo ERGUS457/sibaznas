@@ -3,14 +3,22 @@
 @section('title', 'Neraca Saldo')
 
 @section('content')
+@include('partials.print-header', [
+    'printTitle' => 'Neraca Saldo',
+    'printSubtitle' => 'Per Tanggal ' . \Carbon\Carbon::parse($asOfDate)->format('d/m/Y'),
+])
 <div class="space-y-6">
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
+        <div class="no-print">
             <h1 class="text-xl font-bold text-slate-900">Neraca Saldo</h1>
             <p class="text-xs text-slate-500">Daftar saldo akhir seluruh akun riil dan nominal untuk verifikasi keseimbangan pembukuan.</p>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 no-print">
             <span class="text-xs text-slate-500">Per Tanggal: {{ \Carbon\Carbon::parse($asOfDate)->format('d F Y') }}</span>
+            <button type="button" onclick="window.print()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i>
+                <span>Cetak</span>
+            </button>
         </div>
     </div>
 
