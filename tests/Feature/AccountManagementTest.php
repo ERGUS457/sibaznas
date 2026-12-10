@@ -169,6 +169,69 @@ class AccountManagementTest extends TestCase
         $this->assertContains('1-1999', $codes);
     }
 
+    public function test_ledger_shows_all_accounts_and_all_dates_by_default(): void
+    {
+        $this->actingAs($this->admin);
+
+        $kas = Account::create([
+            'code'           => '1-1101',
+            'name'           => 'Kas',
+            'category'       => 'ASSET',
+            'sub_category'   => 'CURRENT_ASSET',
+            'normal_balance' => 'DEBIT',
+        ]);
+
+        $pendapatan = Account::create([
+            'code'           => '4-2100',
+            'name'           => 'Pendapatan Zakat Maal',
+            'category'       => 'REVENUE',
+            'sub_category'   => 'NET_ASSET_RESTRICTED',
+            'normal_balance' => 'CREDIT',
+        ]);
+
+        $entry = JournalEntry::create([
+            'upz_profile_id' => $this->upz->id,
+            'entry_date'     => now()->subMonths(2)->toDateString(),
+            'voucher_number' => 'JV/ALL/0001',
+            'description'    => 'Mutasi lama untuk uji semua tanggal',
+            'source_module'  => 'GENERAL',
+        ]);
+
+        JournalItem::create([
+            'journal_entry_id' => $entry->id,
+            'account_id'       => $kas->id,
+            'debit'            => 75000,
+            'credit'           => 0,
+            'restriction_type' => 'WITHOUT_RESTRICTION',
+        ]);
+
+        JournalItem::create([
+            'journal_entry_id' => $entry->id,
+            'account_id'       => $pendapatan->id,
+            'debit'            => 0,
+            'credit'           => 75000,
+            'restriction_type' => 'WITHOUT_RESTRICTION',
+        ]);
+
+        // Default: semua akun & semua tanggal, termasuk transaksi 2 bulan lalu
+        $this->get(route('journals.ledger'))
+            ->assertStatus(200)
+            ->assertSee('Semua Akun')
+            ->assertSee('Semua Tanggal')
+            ->assertSee('JV/ALL/0001')
+            ->assertSee('Kas')
+            ->assertSee('Pendapatan Zakat Maal');
+
+        // Filter rentang tanggal yang tidak mencakup transaksi -> kosong
+        $this->get(route('journals.ledger', [
+            'period'     => 'range',
+            'start_date' => now()->subDay()->toDateString(),
+            'end_date'   => now()->toDateString(),
+        ]))
+            ->assertStatus(200)
+            ->assertSee('Tidak ada mutasi transaksi');
+    }
+
     public function test_account_in_use_cannot_be_deleted_and_unused_account_can(): void
     {
         $this->actingAs($this->admin);

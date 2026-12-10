@@ -172,29 +172,62 @@ class JournalController extends Controller
 
     public function ledger(Request $request)
     {
-        $upz             = $this->getUpz();
-        $accounts        = Account::active()->orderBy('code')->get();
-        $selectedAccount = null;
-        $items           = collect();
+        $upz      = $this->getUpz();
+        $accounts = Account::active()->orderBy('code')->get();
 
-        if ($request->filled('account_id')) {
-            $selectedAccount = Account::findOrFail($request->account_id);
-            $items = JournalItem::with('journalEntry')
-                ->where('account_id', $selectedAccount->id)
-                ->whereHas('journalEntry', function ($q) use ($request, $upz) {
-                    $q->where('upz_profile_id', $upz->id);
-                    if ($request->filled('start_date')) {
-                        $q->where('entry_date', '>=', $request->start_date);
-                    }
-                    if ($request->filled('end_date')) {
-                        $q->where('entry_date', '<=', $request->end_date);
-                    }
-                })
-                ->get()
-                ->sortBy('journalEntry.entry_date');
+        $period = $request->input('period');
+        if (! in_array($period, ['all', 'range'], true)) {
+            $period = ($request->filled('start_date') || $request->filled('end_date')) ? 'range' : 'all';
         }
 
-        return view('accounting.journals.ledger', compact('accounts', 'selectedAccount', 'items'));
+        $selectedAccount = $request->filled('account_id')
+            ? Account::findOrFail($request->account_id)
+            : null;
+
+        $query = JournalItem::with(['account', 'journalEntry'])
+            ->whereHas('journalEntry', function ($q) use ($request, $upz, $period) {
+                $q->where('upz_profile_id', $upz->id);
+
+                if ($period === 'range') {
+                    if ($request->filled('start_date')) {
+                        $q->whereDate('entry_date', '>=', $request->start_date);
+                    }
+                    if ($request->filled('end_date')) {
+                        $q->whereDate('entry_date', '<=', $request->end_date);
+                    }
+                }
+            });
+
+        if ($selectedAccount) {
+            $query->where('account_id', $selectedAccount->id);
+        }
+
+        $items = $query->get()
+            ->sortBy(fn ($item) => sprintf(
+                '%s-%010d',
+                $item->journalEntry->entry_date->format('Y-m-d'),
+                $item->id
+            ))
+            ->values();
+
+        $totalDebit  = (float) $items->sum('debit');
+        $totalCredit = (float) $items->sum('credit');
+
+        $closingBalance = $selectedAccount
+            ? (float) $items->sum(fn ($item) => strtoupper($selectedAccount->normal_balance ?? '') === 'DEBIT'
+                ? ((float) $item->debit - (float) $item->credit)
+                : ((float) $item->credit - (float) $item->debit))
+            : null;
+
+        return view('accounting.journals.ledger', compact(
+            'accounts',
+            'selectedAccount',
+            'items',
+            'period',
+            'totalDebit',
+            'totalCredit',
+            'closingBalance'
+        ));
     }
 
     public function trialBalance(Request $request)
