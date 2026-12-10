@@ -117,7 +117,7 @@
                                 <label class="block text-sm font-semibold text-gray-700 mb-1.5">Jenis Lembaga <span class="text-red-500">*</span></label>
                                 <select name="institution_type" class="form-select {{ $errors->has('institution_type') ? 'error' : '' }}">
                                     <option value="">-- Pilih --</option>
-                                    @foreach(['Instansi Pemerintah', 'BUMN', 'BUMD', 'Swasta', 'Masjid', 'Lembaga Pendidikan', 'Lembaga Nonlaba / Yayasan', 'Lainnya'] as $type)
+                                    @foreach(['Instansi Pemerintah', 'BUMN', 'BUMD', 'Swasta', 'Masjid', 'Lembaga Pendidikan', 'Lembaga Nirlaba / Yayasan', 'Lainnya'] as $type)
                                         <option value="{{ $type }}" {{ old('institution_type') === $type ? 'selected' : '' }}>{{ $type }}</option>
                                     @endforeach
                                 </select>

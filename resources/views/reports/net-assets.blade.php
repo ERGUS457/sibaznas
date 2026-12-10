@@ -8,7 +8,7 @@
     <div class="no-print print:hidden flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
         <div>
             <h1 class="text-base font-bold text-slate-900">Laporan Perubahan Aset Neto (DE ISAK 35)</h1>
-            <p class="text-xs text-slate-500">Format resmi entitas berorientasi nonlaba sesuai lampiran Draf Eksposur ISAK 35 (Hal. 26).</p>
+            <p class="text-xs text-slate-500">Format resmi entitas berorientasi nirlaba sesuai lampiran Draf Eksposur ISAK 35 (Hal. 26).</p>
         </div>
         <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 w-full lg:w-auto">
             <form method="GET" class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 text-xs w-full sm:w-auto">

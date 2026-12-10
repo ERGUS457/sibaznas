@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Akuntansi Nonlaba (DE ISAK 35)')
+@section('title', 'Dashboard Akuntansi Nirlaba (DE ISAK 35)')
 
 @section('content')
 <div class="space-y-6">
@@ -19,7 +19,7 @@
                 Laporan Keuangan Organisasi
             </h1>
             <p class="text-xs text-slate-600 font-normal mt-0.5">
-                Pengelolaan jurnal, buku besar, neraca saldo, serta 4 laporan pokok entitas nonlaba.
+                Pengelolaan jurnal, buku besar, neraca saldo, serta 4 laporan pokok entitas nirlaba.
             </p>
         </div>
 

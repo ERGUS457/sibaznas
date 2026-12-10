@@ -309,7 +309,7 @@
                         Laporan Keuangan Organisasi
                     </h3>
                     <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-6">
-                        Khusus pencatatan pembukuan internal entitas nonlaba. Mengelola jurnal umum, buku besar akuntansi, neraca saldo, serta 4 laporan keuangan pokok Organisasi.
+                        Khusus pencatatan pembukuan internal entitas nirlaba. Mengelola jurnal umum, buku besar akuntansi, neraca saldo, serta 4 laporan keuangan pokok Organisasi.
                     </p>
 
                     <!-- Features Checklist -->

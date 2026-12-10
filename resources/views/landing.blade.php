@@ -286,7 +286,7 @@
                     Laporan 2 &bull; DE ISAK 35 Format A (IAI)
                 </span>
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">
-                    Laporan Akuntansi Keuangan Entitas Nonlaba
+                    Laporan Akuntansi Keuangan Entitas Nirlaba
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-500 max-w-xl mx-auto">
                     Otomatisasi penjurnalan berpasangan (*double-entry*) dan 4 laporan keuangan standar untuk kepatuhan akuntansi.
@@ -323,7 +323,7 @@
                     <div class="text-xs font-bold text-emerald-700">01. Format A (Hal. 21)</div>
                     <h3 class="text-base font-bold text-slate-900">Laporan Posisi Keuangan</h3>
                     <p class="text-xs text-slate-500 leading-relaxed">
-                        Neraca entitas nonlaba yang menyajikan Aset Lancar, Aset Tetap, Liabilitas Penyetoran, dan Ekuitas Aset Neto (Tanpa Pembatasan Amil &amp; Dengan Pembatasan ZIS).
+                        Neraca entitas nirlaba yang menyajikan Aset Lancar, Aset Tetap, Liabilitas Penyetoran, dan Ekuitas Aset Neto (Tanpa Pembatasan Amil &amp; Dengan Pembatasan ZIS).
                     </p>
                 </div>
 
@@ -422,7 +422,7 @@
                 <span>Terintegrasi DE ISAK 35 FORMAT A</span>
             </div>
             <div>
-                Standar: <strong>DE ISAK 35 Format A Entitas Nonlaba</strong>
+                Standar: <strong>DE ISAK 35 Format A Entitas Nirlaba</strong>
             </div>
         </div>
     </footer>
