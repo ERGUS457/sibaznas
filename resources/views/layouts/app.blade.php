@@ -357,7 +357,7 @@
                     <a href="{{ route('dashboard.isak35') }}" class="flex items-center space-x-3">
                         <img src="{{ asset('images/logo.png') }}" alt="Logo SILVER-ZIS" class="w-9 h-9 rounded-lg object-contain bg-white border border-slate-200 p-0.5 shadow-xs flex-shrink-0">
                         <div>
-                            <span class="font-bold text-slate-900 text-xs tracking-tight block">AKUNTANSI NONLABA</span>
+                            <span class="font-bold text-slate-900 text-xs tracking-tight block">AKUNTANSI NIRLABA</span>
                             <span class="text-[10px] font-semibold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">STANDAR AKUNTANSI</span>
                         </div>
                     </a>
@@ -460,7 +460,6 @@
                     <div>
                         <div class="px-3 mb-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center justify-between gap-2">
                             <span class="truncate">Laporan DE ISAK 35</span>
-                            <span class="text-[9px] bg-sky-100 text-sky-800 px-1.5 py-0.5 rounded font-bold flex-shrink-0 whitespace-nowrap">Format A</span>
                         </div>
                         <div class="space-y-1">
                             <a href="{{ route('reports.financial-position') }}" class="flex items-center space-x-3 px-3.5 py-2 rounded-2xl {{ request()->routeIs('reports.financial-position') ? 'clay-card-soft font-bold text-sky-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }} transition">
