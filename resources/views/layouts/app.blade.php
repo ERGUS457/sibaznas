@@ -933,12 +933,6 @@
                 if (uniqueLines.indexOf(text) === -1) uniqueLines.push(text);
             });
 
-            let body = '<table><tbody>';
-            uniqueLines.slice(0, 8).forEach(function (text, index) {
-                body += '<tr><td colspan="30" style="border:none;text-align:center;font-weight:bold;font-size:' + (index === 0 ? '12' : '11') + 'pt;">' + esc(text) + '</td></tr>';
-            });
-            body += '</tbody></table><br>';
-
             const tableTitle = function (table) {
                 if (table.dataset.exportTitle) return table.dataset.exportTitle;
                 let prev = table.previousElementSibling;
@@ -950,19 +944,40 @@
                 return '';
             };
 
+            // Kumpulkan tabel dulu dan hitung jumlah kolom terbanyak, supaya
+            // baris judul cukup membentang selebar tabelnya (bukan 30 kolom).
+            const entries = [];
+            let maxCols = 1;
+
             Array.from(main.querySelectorAll('table')).forEach(function (table) {
                 if (table.closest('.no-print')) return;
                 if (!table.getClientRects().length) return;
-                const title = tableTitle(table);
-                if (title) {
-                    body += '<table><tbody><tr><td colspan="30" style="border:none;font-weight:bold;padding-top:10px;">' + esc(title) + '</td></tr></tbody></table>';
-                }
                 const clone = table.cloneNode(true);
                 clone.querySelectorAll('.no-print').forEach(function (el) { el.remove(); });
-                body += clone.outerHTML + '<br>';
+                clone.querySelectorAll('tr').forEach(function (row) {
+                    let cols = 0;
+                    row.querySelectorAll('th, td').forEach(function (cell) {
+                        cols += parseInt(cell.getAttribute('colspan') || '1', 10) || 1;
+                    });
+                    if (cols > maxCols) maxCols = cols;
+                });
+                entries.push({ title: tableTitle(table), html: clone.outerHTML });
             });
 
-            const style = 'table{border-collapse:collapse}td,th{border:1px solid #000000;padding:2px 5px;font-family:Arial,Helvetica,sans-serif;font-size:10pt;vertical-align:top;background:#ffffff;color:#000000}th{background:#f2f2f2;font-weight:bold;text-align:center}';
+            let body = '<table><tbody>';
+            uniqueLines.slice(0, 8).forEach(function (text, index) {
+                body += '<tr><td colspan="' + maxCols + '" style="border:none;text-align:center;font-weight:bold;font-size:' + (index === 0 ? '12' : '11') + 'pt;">' + esc(text) + '</td></tr>';
+            });
+            body += '</tbody></table><br>';
+
+            entries.forEach(function (entry) {
+                if (entry.title) {
+                    body += '<table><tbody><tr><td colspan="' + maxCols + '" style="border:none;font-weight:bold;padding-top:10px;">' + esc(entry.title) + '</td></tr></tbody></table>';
+                }
+                body += entry.html + '<br>';
+            });
+
+            const style = 'table{border-collapse:collapse}td,th{border:1px solid #000000;padding:2px 5px;font-family:Arial,Helvetica,sans-serif;font-size:10pt;vertical-align:top;background:#ffffff;color:#000000}th{background:#f2f2f2;font-weight:bold;text-align:center}.text-right{text-align:right}.text-center{text-align:center}';
 
             const xlsHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8">'
                 + '<style>' + style + '</style></head><body>' + body + '</body></html>';

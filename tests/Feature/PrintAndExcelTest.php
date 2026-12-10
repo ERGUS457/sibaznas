@@ -126,6 +126,8 @@ class PrintAndExcelTest extends TestCase
         $this->get(route('journals.index'))
             ->assertSee('application/vnd.ms-excel', false)
             ->assertSee('background:#ffffff', false)
-            ->assertSee('border:1px solid #000000', false);
+            ->assertSee('border:1px solid #000000', false)
+            ->assertSee('.text-right{text-align:right}', false)
+            ->assertSee('maxCols', false);
     }
 }
