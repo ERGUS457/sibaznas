@@ -44,7 +44,9 @@ class AccountManagementTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('accounts.index'))
             ->assertStatus(200)
-            ->assertSee('Kelola Akun');
+            ->assertSee('Kelola Akun')
+            ->assertSee('AKUNTANSI NIRLABA')
+            ->assertSee('Pembukuan &amp; Jurnal', false);
 
         $this->actingAs($this->admin)
             ->get(route('accounts.create'))

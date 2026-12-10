@@ -332,6 +332,7 @@
 @php
     $isIsak35 = request()->routeIs('dashboard.isak35') 
         || request()->routeIs('journals.*') 
+        || request()->routeIs('accounts.*') 
         || request()->routeIs('reports.financial-position') 
         || request()->routeIs('reports.comprehensive-income') 
         || request()->routeIs('reports.net-assets') 
