@@ -11,6 +11,7 @@
         </div>
         <div class="flex items-center gap-2 text-[11px] font-bold">
             <a href="#organisasi" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"><i class="fa-solid fa-building mr-1"></i> Organisasi</a>
+            <a href="#tanda-tangan" class="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100"><i class="fa-solid fa-signature mr-1"></i> Tanda Tangan</a>
             <a href="#akun" class="px-3 py-1.5 rounded-xl bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"><i class="fa-solid fa-user mr-1"></i> Akun</a>
         </div>
     </div>
@@ -95,6 +96,37 @@
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Email Resmi Organisasi</label>
                     <input type="email" name="email" value="{{ old('email', $upz->email) }}" class="w-full text-xs border border-slate-300 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+
+            <!-- Penandatangan Laporan -->
+            <div id="tanda-tangan" class="mt-6 pt-6 border-t border-slate-100 scroll-mt-6">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center text-sm"><i class="fa-solid fa-signature"></i></div>
+                    <div>
+                        <h3 class="text-xs font-extrabold text-slate-900 tracking-tight">Penandatangan Laporan Keuangan</h3>
+                        <p class="text-[11px] text-slate-500">Nama dan jabatan ini tampil di blok tanda tangan 4 laporan DE ISAK 35 (Posisi Keuangan, Penghasilan Komprehensif, Perubahan Aset Neto, Arus Kas).</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nama Ketua</label>
+                        <input type="text" name="chairman_name" value="{{ old('chairman_name', $upz->chairman_name) }}" placeholder="Nama Ketua" class="w-full text-xs border border-slate-300 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Jabatan Penandatangan Kiri</label>
+                        <input type="text" name="signature_left_title" value="{{ old('signature_left_title', $upz->signature_left_title) }}" placeholder="Ketua" class="w-full text-xs border border-slate-300 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-sky-500">
+                        <p class="text-[10px] text-slate-400 mt-1">Kosongkan untuk memakai default "Ketua".</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nama Bendahara</label>
+                        <input type="text" name="treasurer_name" value="{{ old('treasurer_name', $upz->treasurer_name) }}" placeholder="Nama Bendahara" class="w-full text-xs border border-slate-300 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-sky-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Jabatan Penandatangan Kanan</label>
+                        <input type="text" name="signature_right_title" value="{{ old('signature_right_title', $upz->signature_right_title) }}" placeholder="Bendahara" class="w-full text-xs border border-slate-300 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-sky-500">
+                        <p class="text-[10px] text-slate-400 mt-1">Kosongkan untuk memakai default "Bendahara".</p>
+                    </div>
                 </div>
             </div>
         </div>

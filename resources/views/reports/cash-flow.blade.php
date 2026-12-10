@@ -164,17 +164,16 @@
         <div class="signature-block grid grid-cols-2 gap-12 mt-8 pt-4 text-xs text-center border-t border-black">
             <div>
                 <div>Mengetahui,</div>
-                <div class="font-bold uppercase mt-0.5">Ketua</div>
+                <div class="font-bold uppercase mt-0.5">{{ $upz->signature_left_title ?: "Ketua" }}</div>
                 <div class="h-16"></div> <!-- Clean open signature space -->
                 <div class="font-bold underline">{{ $upz->chairman_name ?? '............................................' }}</div>
                 <div>NIP/ID: {{ $upz->sk_number ?? '....................................' }}</div>
             </div>
             <div>
                 <div>{{ $upz->city ?? 'Jakarta' }}, {{ \Carbon\Carbon::parse($endDate)->isoFormat('D MMMM Y') }}</div>
-                <div class="font-bold uppercase mt-0.5">Bagian Keuangan / Akuntan</div>
+                <div class="font-bold uppercase mt-0.5">{{ $upz->signature_right_title ?: "Bendahara" }}</div>
                 <div class="h-16"></div> <!-- Clean open signature space -->
                 <div class="font-bold underline">{{ $upz->treasurer_name ?? '............................................' }}</div>
-                <div>Akuntan UPZ BAZNAS</div>
             </div>
         </div>
 

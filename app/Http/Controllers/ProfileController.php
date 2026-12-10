@@ -40,6 +40,10 @@ class ProfileController extends Controller
                 'province' => ['nullable','string','max:100'],
                 'phone' => ['nullable','string','max:20'],
                 'email' => ['nullable','email','max:255'],
+                'chairman_name' => ['nullable','string','max:255'],
+                'treasurer_name' => ['nullable','string','max:255'],
+                'signature_left_title' => ['nullable','string','max:100'],
+                'signature_right_title' => ['nullable','string','max:100'],
                 'logo' => ['nullable','image','max:2048'],
             ]);
         }
@@ -59,6 +63,10 @@ class ProfileController extends Controller
                 'province' => $validated['province'] ?? null,
                 'phone' => $validated['phone'] ?? null,
                 'email' => $validated['email'] ?? null,
+                'chairman_name' => $validated['chairman_name'] ?? null,
+                'treasurer_name' => $validated['treasurer_name'] ?? null,
+                'signature_left_title' => $validated['signature_left_title'] ?? null,
+                'signature_right_title' => $validated['signature_right_title'] ?? null,
             ]);
 
             if ($request->hasFile('logo')) {

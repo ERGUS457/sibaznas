@@ -28,6 +28,8 @@ class UpzProfile extends Model
         'chairman_name',
         'secretary_name',
         'treasurer_name',
+        'signature_left_title',
+        'signature_right_title',
         'bank_name',
         'bank_account_number',
         'bank_account_name',
