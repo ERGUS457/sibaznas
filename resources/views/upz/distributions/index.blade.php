@@ -3,13 +3,18 @@
 @section('title', 'Penyaluran ZIS (Mustahiq 8 Asnaf)')
 
 @section('content')
+@include('partials.print-header', ['printTitle' => 'Penyaluran ZIS (8 Asnaf)', 'printSubtitle' => 'Seluruh data penyaluran ZIS'])
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+        <div class="no-print">
             <h1 class="text-xl font-bold text-slate-900">Penyaluran ZIS (Mustahiq 8 Asnaf)</h1>
             <p class="text-xs text-slate-500">Realisasi pendistribusian dan pendayagunaan dana zakat sesuai ketentuan syariah dan Perbaznas No. 2/2016.</p>
         </div>
-        <div>
+        <div class="flex items-center gap-2 no-print">
+            <button type="button" onclick="window.print()" class="inline-flex items-center space-x-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-sm px-4 py-2 rounded-xl transition">
+                <i class="fa-solid fa-print"></i>
+                <span>Cetak</span>
+            </button>
             <a href="{{ route('distributions.create') }}" class="inline-flex items-center space-x-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm px-4 py-2 rounded-xl shadow-sm transition">
                 <i class="fa-solid fa-plus"></i>
                 <span>Input Penyaluran ZIS</span>
@@ -80,7 +85,7 @@
         </div>
 
         @if($distributions->hasPages())
-        <div class="p-4 border-t border-slate-200">
+        <div class="p-4 border-t border-slate-200 no-print">
             {{ $distributions->links() }}
         </div>
         @endif

@@ -3,13 +3,23 @@
 @section('title', 'Penerimaan ZIS & Bukti Setor Zakat (BSZ)')
 
 @section('content')
+@php
+    $printSubtitle = 'Seluruh data penerimaan ZIS & DSKL';
+    if (request('search')) { $printSubtitle .= ' • Pencarian: ' . request('search'); }
+    if (request('fund_type')) { $printSubtitle .= ' • Jenis dana: ' . str_replace('_', ' ', request('fund_type')); }
+@endphp
+@include('partials.print-header', ['printTitle' => 'Penerimaan ZIS & DSKL', 'printSubtitle' => $printSubtitle])
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+        <div class="no-print">
             <h1 class="text-xl font-bold text-slate-900">Penerimaan ZIS &amp; DSKL</h1>
             <p class="text-xs text-slate-500">Pencatatan pengumpulan Zakat, Infak, Sedekah, dan DSKL serta penerbitan Bukti Setor Zakat (BSZ).</p>
         </div>
-        <div>
+        <div class="flex items-center gap-2 no-print">
+            <button type="button" onclick="window.print()" class="inline-flex items-center space-x-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-sm px-4 py-2 rounded-xl transition">
+                <i class="fa-solid fa-print"></i>
+                <span>Cetak</span>
+            </button>
             <a href="{{ route('collections.create') }}" class="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2 rounded-xl shadow-sm transition">
                 <i class="fa-solid fa-plus"></i>
                 <span>Input Penerimaan ZIS</span>
@@ -35,7 +45,7 @@
 
     <!-- Table -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
+        <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50 no-print">
             <form method="GET" action="{{ route('collections.index') }}" class="flex flex-wrap items-center gap-2 flex-1">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari No. BSZ / Nama Muzakki / NPWZ..." class="text-xs border border-slate-300 rounded-lg px-3 py-2 w-72 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 <select name="fund_type" class="text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -60,7 +70,7 @@
                         <th class="p-3 text-right">Nominal</th>
                         <th class="p-3 text-right">Hak Amil</th>
                         
-                        <th class="p-3 text-center">Aksi</th>
+                        <th class="p-3 text-center no-print">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -84,7 +94,7 @@
                         <td class="p-3 text-right text-amber-700 font-medium whitespace-nowrap">
                             Rp {{ number_format($item->amil_amount, 0, ',', '.') }} ({{ $item->amil_percentage }}%)
                         </td>
-                        <td class="p-3 text-center whitespace-nowrap space-x-2">
+                        <td class="p-3 text-center whitespace-nowrap space-x-2 no-print">
                             <a href="{{ route('collections.show', $item->id) }}" class="inline-flex items-center space-x-1 text-slate-600 hover:text-emerald-700 font-semibold p-1" title="Rincian & Jurnal">
                                 <i class="fa-solid fa-eye"></i>
                             </a>
@@ -104,7 +114,7 @@
         </div>
 
         @if($collections->hasPages())
-        <div class="p-4 border-t border-slate-200">
+        <div class="p-4 border-t border-slate-200 no-print">
             {{ $collections->links() }}
         </div>
         @endif

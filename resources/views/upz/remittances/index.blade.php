@@ -3,13 +3,18 @@
 @section('title', 'Setoran Keuangan ke Organisasi Induk')
 
 @section('content')
+@include('partials.print-header', ['printTitle' => 'Setoran ke Organisasi Induk', 'printSubtitle' => 'Seluruh data setoran'])
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+        <div class="no-print">
             <h1 class="text-xl font-bold text-slate-900">Setoran Keuangan ke Organisasi Induk</h1>
             <p class="text-xs text-slate-500">Penyetoran hasil pengumpulan dana oleh Organisasi ke rekening resmi Organisasi Induk / Pembina.</p>
         </div>
-        <div>
+        <div class="flex items-center gap-2 no-print">
+            <button type="button" onclick="window.print()" class="inline-flex items-center space-x-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-sm px-4 py-2 rounded-xl transition">
+                <i class="fa-solid fa-print"></i>
+                <span>Cetak</span>
+            </button>
             <a href="{{ route('remittances.create') }}" class="inline-flex items-center space-x-2 bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm px-4 py-2 rounded-xl shadow-sm transition">
                 <i class="fa-solid fa-building-columns"></i>
                 <span>Rekam Setoran Induk</span>
@@ -82,7 +87,7 @@
         </div>
 
         @if($remittances->hasPages())
-        <div class="p-4 border-t border-slate-200">
+        <div class="p-4 border-t border-slate-200 no-print">
             {{ $remittances->links() }}
         </div>
         @endif

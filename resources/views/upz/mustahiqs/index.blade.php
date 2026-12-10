@@ -3,13 +3,22 @@
 @section('title', 'Database Mustahiq (8 Asnaf)')
 
 @section('content')
+@php
+    $printSubtitle = 'Seluruh data mustahiq (8 asnaf)';
+    if (request('asnaf')) { $printSubtitle .= ' • Asnaf: ' . (\App\Models\Upz\Mustahiq::ASNAF_LABELS[request('asnaf')] ?? request('asnaf')); }
+@endphp
+@include('partials.print-header', ['printTitle' => 'Database Mustahiq (8 Asnaf)', 'printSubtitle' => $printSubtitle])
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+        <div class="no-print">
             <h1 class="text-xl font-bold text-slate-900">Database Mustahiq (8 Asnaf)</h1>
             <p class="text-xs text-slate-500">Penerima manfaat zakat yang telah melalui proses asesmen dan verifikasi kelayakan syariah.</p>
         </div>
-        <div>
+        <div class="flex items-center gap-2 no-print">
+            <button type="button" onclick="window.print()" class="inline-flex items-center space-x-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-sm px-4 py-2 rounded-xl transition">
+                <i class="fa-solid fa-print"></i>
+                <span>Cetak</span>
+            </button>
             <a href="{{ route('mustahiqs.create') }}" class="inline-flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-4 py-2 rounded-xl shadow-sm transition">
                 <i class="fa-solid fa-user-plus"></i>
                 <span>Daftarkan Mustahiq Baru</span>
@@ -19,7 +28,7 @@
 
     <!-- Table -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-slate-200 bg-slate-50/50 flex flex-wrap items-center gap-3">
+        <div class="p-4 border-b border-slate-200 bg-slate-50/50 flex flex-wrap items-center gap-3 no-print">
             <form method="GET" action="{{ route('mustahiqs.index') }}" class="flex flex-wrap items-center gap-2 flex-1">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari Nama / NIK Mustahiq..." class="text-xs border border-slate-300 rounded-lg px-3 py-2 w-72 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 <select name="asnaf" class="text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -77,7 +86,7 @@
         </div>
 
         @if($mustahiqs->hasPages())
-        <div class="p-4 border-t border-slate-200">
+        <div class="p-4 border-t border-slate-200 no-print">
             {{ $mustahiqs->links() }}
         </div>
         @endif

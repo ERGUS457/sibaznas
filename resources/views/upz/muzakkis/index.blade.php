@@ -3,13 +3,21 @@
 @section('title', 'Database Muzakki & Munfiq')
 
 @section('content')
+@php
+    $printSubtitle = request('search') ? 'Pencarian: ' . request('search') : 'Seluruh data muzakki & munfiq';
+@endphp
+@include('partials.print-header', ['printTitle' => 'Database Muzakki & Munfiq', 'printSubtitle' => $printSubtitle])
 <div class="space-y-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+        <div class="no-print">
             <h1 class="text-xl font-bold text-slate-900">Database Muzakki &amp; Munfiq</h1>
             <p class="text-xs text-slate-500">Daftar muzakki perorangan dan badan/korporasi yang terdaftar di UPZ BAZNAS.</p>
         </div>
-        <div>
+        <div class="flex items-center gap-2 no-print">
+            <button type="button" onclick="window.print()" class="inline-flex items-center space-x-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold text-sm px-4 py-2 rounded-xl transition">
+                <i class="fa-solid fa-print"></i>
+                <span>Cetak</span>
+            </button>
             <a href="{{ route('muzakkis.create') }}" class="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-4 py-2 rounded-xl shadow-sm transition">
                 <i class="fa-solid fa-user-plus"></i>
                 <span>Registrasi Muzakki Baru</span>
@@ -19,7 +27,7 @@
 
     <!-- Table -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-slate-200 bg-slate-50/50">
+        <div class="p-4 border-b border-slate-200 bg-slate-50/50 no-print">
             <form method="GET" action="{{ route('muzakkis.index') }}" class="flex items-center gap-2">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari Nama / NPWZ / NIK..." class="text-xs border border-slate-300 rounded-lg px-3 py-2 w-72 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 <button type="submit" class="bg-slate-800 text-white text-xs px-3 py-2 rounded-lg hover:bg-slate-900 transition">Cari</button>
@@ -71,7 +79,7 @@
         </div>
 
         @if($muzakkis->hasPages())
-        <div class="p-4 border-t border-slate-200">
+        <div class="p-4 border-t border-slate-200 no-print">
             {{ $muzakkis->links() }}
         </div>
         @endif
