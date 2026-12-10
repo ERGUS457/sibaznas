@@ -140,7 +140,7 @@
         <div class="signature-block grid grid-cols-2 gap-12 mt-8 pt-4 text-xs text-center border-t border-black">
             <div>
                 <div>Mengetahui,</div>
-                <div class="font-bold uppercase mt-0.5">Ketua Pengurus UPZ</div>
+                <div class="font-bold uppercase mt-0.5">Ketua</div>
                 <div class="h-16"></div> <!-- Clean open signature space -->
                 <div class="font-bold underline">{{ $upz->chairman_name ?? '............................................' }}</div>
                 <div>NIP/ID: {{ $upz->sk_number ?? '....................................' }}</div>
