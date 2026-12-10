@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Accounting\AccountController;
 use App\Http\Controllers\Accounting\JournalController;
 use App\Http\Controllers\Accounting\ReportController;
 use App\Http\Controllers\Admin\UserApprovalController;
@@ -77,6 +78,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('journals', [JournalController::class, 'store'])->name('journals.store');
     Route::get('journals/ledger', [JournalController::class, 'ledger'])->name('journals.ledger');
     Route::get('journals/trial-balance', [JournalController::class, 'trialBalance'])->name('journals.trial-balance');
+
+    // Module 2: Chart of Accounts (Kelola Akun)
+    Route::resource('accounts', AccountController::class)->except(['show']);
 
     // Module 2: Financial Reports (DE ISAK 35 Format A & Perbaznas No. 2/2016)
     Route::prefix('reports')->name('reports.')->group(function () {

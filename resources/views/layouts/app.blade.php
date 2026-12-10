@@ -453,6 +453,10 @@
                                 <i class="fa-solid fa-list-check w-4 text-center {{ request()->routeIs('journals.trial-balance') ? 'text-sky-600' : 'text-slate-400' }}"></i>
                                 <span>Neraca Saldo</span>
                             </a>
+                            <a href="{{ route('accounts.index') }}" class="flex items-center space-x-3 px-3.5 py-2 rounded-2xl {{ request()->routeIs('accounts.*') ? 'clay-card-soft font-bold text-sky-800' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }} transition">
+                                <i class="fa-solid fa-list-ul w-4 text-center {{ request()->routeIs('accounts.*') ? 'text-sky-600' : 'text-slate-400' }}"></i>
+                                <span>Kelola Akun</span>
+                            </a>
                         </div>
                     </div>
 

@@ -11,7 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Column upz_profile_id and foreign key constraint already added & backfilled
+        // Pada database lama kolom ini sudah ditambahkan & di-backfill manual.
+        // Guard berikut memastikan instalasi baru tetap mendapat kolomnya.
+        if (! Schema::hasColumn('journal_entries', 'upz_profile_id')) {
+            Schema::table('journal_entries', function (Blueprint $table) {
+                $table->foreignId('upz_profile_id')
+                    ->nullable()
+                    ->after('id')
+                    ->constrained('upz_profiles')
+                    ->nullOnDelete();
+            });
+        }
     }
 
     /**
@@ -19,9 +29,11 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('journal_entries', function (Blueprint $table) {
-            $table->dropForeign(['upz_profile_id']);
-            $table->dropColumn('upz_profile_id');
-        });
+        if (Schema::hasColumn('journal_entries', 'upz_profile_id')) {
+            Schema::table('journal_entries', function (Blueprint $table) {
+                $table->dropForeign(['upz_profile_id']);
+                $table->dropColumn('upz_profile_id');
+            });
+        }
     }
 };

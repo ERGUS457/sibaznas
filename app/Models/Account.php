@@ -44,6 +44,36 @@ class Account extends Model
         'CREDIT',
     ];
 
+    public const CATEGORY_LABELS = [
+        'ASSET'     => 'Aset',
+        'LIABILITY' => 'Liabilitas',
+        'NET_ASSET' => 'Aset Neto',
+        'REVENUE'   => 'Pendapatan',
+        'EXPENSE'   => 'Beban',
+    ];
+
+    public const SUB_CATEGORY_LABELS = [
+        'CURRENT_ASSET'                   => 'Aset Lancar',
+        'NON_CURRENT_ASSET'               => 'Aset Tidak Lancar',
+        'CURRENT_LIABILITY'               => 'Liabilitas Jangka Pendek',
+        'NON_CURRENT_LIABILITY'           => 'Liabilitas Jangka Panjang',
+        'NET_ASSET_UNRESTRICTED_SURPLUS'  => 'Aset Neto Tanpa Pembatasan',
+        'NET_ASSET_UNRESTRICTED_OCI'      => 'Aset Neto Tanpa Pembatasan (OCI)',
+        'NET_ASSET_RESTRICTED'            => 'Aset Neto Dengan Pembatasan',
+    ];
+
+    /**
+     * Sub kategori yang valid untuk tiap kategori. Penentuan ini menjaga agar
+     * akun baru langsung masuk ke kelompok laporan DE ISAK 35 yang benar.
+     */
+    public const CATEGORY_SUB_CATEGORIES = [
+        'ASSET'     => ['CURRENT_ASSET', 'NON_CURRENT_ASSET'],
+        'LIABILITY' => ['CURRENT_LIABILITY', 'NON_CURRENT_LIABILITY'],
+        'NET_ASSET' => ['NET_ASSET_UNRESTRICTED_SURPLUS', 'NET_ASSET_UNRESTRICTED_OCI', 'NET_ASSET_RESTRICTED'],
+        'REVENUE'   => ['NET_ASSET_UNRESTRICTED_SURPLUS', 'NET_ASSET_RESTRICTED'],
+        'EXPENSE'   => ['NET_ASSET_UNRESTRICTED_SURPLUS', 'NET_ASSET_RESTRICTED'],
+    ];
+
     /**
      * Relationship: An account has many journal items.
      */
