@@ -12,6 +12,7 @@ use App\Models\Upz\ZisCollection;
 use App\Models\Upz\ZisDistribution;
 use App\Services\Accounting\Isak35ReportService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class PortalController extends Controller
 {
@@ -39,7 +40,11 @@ class PortalController extends Controller
             ->sum('amount_remitted');
         $muzakkiCount = Muzakki::where('upz_profile_id', $upz->id)->count();
         $mustahiqCount = Mustahiq::where('upz_profile_id', $upz->id)->count();
-        $memberCount = Member::where('upz_profile_id', $upz->id)->active()->count();
+        // Portal tidak boleh 500 sebelum migrasi tabel members dijalankan
+        // di production: tampilkan 0 bila tabelnya belum ada.
+        $memberCount = Schema::hasTable('members')
+            ? Member::where('upz_profile_id', $upz->id)->active()->count()
+            : 0;
         $effectiveAmilPercentage = $totalZisCollected > 0
             ? ($totalAmilRetained / $totalZisCollected) * 100
             : 0;

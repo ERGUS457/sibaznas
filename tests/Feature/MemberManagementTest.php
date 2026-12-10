@@ -6,6 +6,7 @@ use App\Models\Upz\Member;
 use App\Models\Upz\UpzProfile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class MemberManagementTest extends TestCase
@@ -43,6 +44,18 @@ class MemberManagementTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Kelola Anggota')
             ->assertSee(route('members.index'), false);
+    }
+
+    public function test_portal_still_loads_when_members_table_has_not_been_migrated_yet(): void
+    {
+        // Simulasi production sebelum migrasi tabel members dijalankan:
+        // portal tidak boleh ikut 500 hanya karena tabel anggota belum ada.
+        Schema::drop('members');
+
+        $this->actingAs($this->admin)
+            ->get(route('portal'))
+            ->assertStatus(200)
+            ->assertSee('Kelola Anggota');
     }
 
     public function test_member_list_and_create_page_render(): void
